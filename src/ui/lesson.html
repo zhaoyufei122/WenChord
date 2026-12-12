@@ -74,6 +74,9 @@ a { color: var(--accent); }
 .crumb-sep { flex: none; color: var(--ink-3); margin: 0 2px; }
 .view { position: relative; min-height: 0; display: flex; flex-direction: column; }
 .scroll { position: relative; flex: 1; min-height: 0; overflow: auto; }
+/* 正文和输入区保留相同的滚动条宽度，切换长短内容时共用同一条边线。 */
+#stream-scroll, .composer { scrollbar-gutter:stable; }
+.composer { overflow:hidden; }
 /* 学习页和输入框共用三列。插问时只填右栏，正文不重新换行，目录也不换位置。 */
 .grid {
   display:grid; align-items:start; justify-content:center; zoom:var(--z); padding:0 clamp(12px,1.45vw,20px);
@@ -463,10 +466,11 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
 .tn.mark { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
 
 /* web：关系 */
+.wv { container-type:inline-size; }
 .wv-graph { position: relative; height: 400px; }
 .wv-graph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .wv-graph line { stroke: var(--rule); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.wn { position: absolute; transform: translate(-50%, -50%); width: 148px; text-align: center; border: 1.5px solid var(--ink-3); border-radius: 10px; background: var(--sheet); padding: 6px 9px; line-height: 1.4; z-index: 1; }
+.wn { position: absolute; transform: translate(-50%, -50%); width: min(148px, 23%); text-align: center; border: 1.5px solid var(--ink-3); border-radius: 10px; background: var(--sheet); padding: 6px 9px; line-height: 1.4; z-index: 1; }
 .wn b { font-weight: 600; font-size: 14px; }
 .wn small { font-size: 11.5px; }
 .wn.wc { width: 168px; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); z-index: 2; }
@@ -845,7 +849,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     <!--layout-button-->
   </header>
 
-  <section class="view" aria-label="问答">
+  <section class="view" id="lesson-view" aria-label="问答">
     <div class="scroll" id="stream-scroll"><div class="grid" id="stream"></div></div>
     <form class="composer" id="ask-form">
       <div class="grid"><div class="composer-in">
@@ -2720,7 +2724,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     S.step = here().i;
     S.trail = trailOf(here());
     show(opt);
-    glide($('stream-scroll'), up?-1:1);
+    glide($('lesson-view'), up?-1:1);
   }
   function reduceMotion() { return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; }
   const transitions = new WeakMap();
@@ -2789,7 +2793,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     enter(st.t, st.rt);
     if (st.y != null) scrollMemo[S.page] = st.y;
     show(opt);
-    glide($('stream-scroll'),direction);
+    glide($('lesson-view'),direction);
   });
 
   // 学习地图按原始提问建立关系，不从关键词推测关联。浏览分支时保持正文及草稿原样。
@@ -2957,7 +2961,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     $('stream-scroll').inert=false;
     $('ask-form').inert=false;
     learningMap=null;
-    glide($('stream-scroll'),-1);
+    glide($('lesson-view'),-1);
     $('btn-map').focus({preventScroll:true});
     renderBack();
   }

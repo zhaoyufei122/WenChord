@@ -137,8 +137,8 @@ const runner = `<script>
     const left=toc?.getBoundingClientRect();
     if (!left || left.width<123 || left.right>r.left-14) out.push({where,kind:'目录没有留在左栏',detail:''});
     if (card && card.getBoundingClientRect().left<r.right+14) out.push({where,kind:'插问没有留在右栏',detail:''});
-    if (input?.width && (Math.abs(input.left-r.left)>18 || Math.abs(input.right-r.right)>18))
-      out.push({where,kind:'输入框和正文未对齐',detail:''});
+    if (input?.width && (Math.abs(input.left-r.left)>2 || Math.abs(input.right-r.right)>2))
+      out.push({where,kind:'输入框和正文未对齐',detail:'左右偏差 '+Math.round(input.left-r.left)+' / '+Math.round(input.right-r.right)+'px'});
     const z = Math.min(1.3, Math.max(1, innerWidth / 1440));
     if (z > 1.05 && !document.documentElement.style.getPropertyValue('--wc-right') && r.width < 780 * z - 20) out.push({ where, kind: '大窗口里问答区没跟着放大', detail: '问答区宽 ' + Math.round(r.width) + '，应该有 ' + Math.round(780 * z) });
     if (toc && getComputedStyle(toc).display !== 'none' && parseFloat(getComputedStyle(toc).maxHeight) * (toc.currentCSSZoom || 1) > innerHeight - 150) out.push({ where, kind: '左边的目录放大后会超出窗口', detail: '' });

@@ -682,7 +682,7 @@ test('项目默认接上主线 C，另开 B 的多层追问并能沿原路返回
   assert.match(toc(),/data-go="one"/);
   assert.doesNotMatch(toc(),/data-entry="b"|data-go="sibling"/);
   const moves=[];
-  element('stream-scroll').animate=frames=>{moves.push(frames[0].transform);return {cancel(){}};};
+  element('lesson-view').animate=frames=>{moves.push(frames[0].transform);return {cancel(){}};};
   let at;
   element('qa-b').scrollIntoView=()=>{at='b';};
   ctx.navigate('',{source:'b'});
