@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 424" width="1200" height="424" role="img" aria-labelledby="title desc">
+  <title id="title">问弦 WenChord · 播放《第三行》</title>
+  <desc id="desc">一步步看懂，再用自己的话讲出来。蓝色线稿机器人跑向一颗星星。短片时长 45 秒。</desc>
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2=".44">
+      <stop stop-color="#F5FAFF"/><stop offset=".54" stop-color="#E9F4FF"/><stop offset="1" stop-color="#D4E8FF"/>
+    </linearGradient>
+    <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#75A7EC" opacity=".37"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="424" rx="35"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="424" fill="url(#wash)"/>
+    <path fill="url(#grid)" d="M696 0H1200V424H974Q932 320 849 244T696 0"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M476 362C610 421 666 123 819 235S1021 372 1232 63" stroke="#fff" stroke-width="4" opacity=".87"/>
+      <path d="M491 379C635 405 669 125 821 241S1026 378 1232 91" stroke="#73A9F0" stroke-width="2" opacity=".44"/>
+      <path d="M535 363C672 352 698 133 829 245S1042 383 1235 129" stroke="#FFF" stroke-width="2.4" opacity=".88"/>
+    </g>
+    <g transform="translate(556 1) scale(1.90)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 78 187 C 20 178 44 119 106 93 M 238 151 Q 298 118 303 81 M 58 103 H 85 M 71 92 H 98 M 82 81 H 94 M 233 190 H 256 M 149 202 H 215" stroke="#93BAEA" stroke-width="1.85"/>
+    <path d="M 60 139 H 87 M 41 149 H 75 M 76 129 H 93 M 222 179 H 237 M 261 124 L 270 115 M 279 119 L 283 113" stroke="#5291EA" stroke-width="2.4"/>
+    <path d="M 271 24 L 279 43 L 300 46 L 284 60 L 287 81 L 269 70 L 250 79 L 254 58 L 240 43 L 261 42 Z M 270 39 L 273 49 L 283 51" stroke="#ED8A1D" stroke-width="3.2"/>
+    <path d="M 305 27 L 314 18 M 313 45 L 326 42 M 298 13 L 299 8 M 211 39 L 219 32 M 222 51 L 229 50" stroke="#ED8A1D" stroke-width="3.2"/>
+    <path d="M 149 46 L 142 30 M 179 95 L 181 102 L 155 107 L 153 100" stroke="#5291EA" stroke-width="2.4"/>
+    <circle cx="140" cy="25" r="5" stroke="#ED8A1D" stroke-width="3.2"/>
+    <path d="M 122 68 Q 119 53 136 49 L 178 41 Q 195 38 198 55 L 201 71 Q 204 87 187 91 L 143 100 Q 127 102 125 85 Z" stroke="#1C54B8" stroke-width="3.1"/>
+    <path d="M 139 74 Q 137 63 148 60 L 183 53 Q 193 52 194 63 L 195 69 Q 196 78 186 80 L 152 87 Q 142 89 140 80 Z M 131 60 L 140 58" stroke="#5291EA" stroke-width="2.4"/>
+    <path d="M 156 70 L 157 76 M 180 65 L 181 71 M 165 76 Q 170 79 173 74 M 124 72 Q 109 70 114 84 Q 116 92 126 87" stroke="#1C54B8" stroke-width="3.1"/>
+    <path d="M 145 110 Q 171 100 188 102 Q 197 102 198 115 L 189 141 Q 188 149 177 151 L 155 153 Q 144 154 142 142 L 138 124 Q 136 114 145 110 Z" stroke="#1C54B8" stroke-width="3.1"/>
+    <path d="M 161 118 L 170 125 L 181 113 M 162 132 L 170 137 L 181 127" stroke="#ED8A1D" stroke-width="3.2"/>
+    <path d="M 199 111 L 214 103 L 226 86 M 196 126 L 222 115 L 236 94 M 225 86 Q 226 76 235 75 Q 241 74 241 80 L 236 84 Q 244 83 244 88 Q 243 95 236 94" stroke="#1C54B8" stroke-width="3.1"/>
+    <path d="M 212 105 L 221 114 M 222 93 L 230 100 M 104 128 L 110 138 M 119 116 L 125 127" stroke="#5291EA" stroke-width="2.4"/>
+    <path d="M 139 112 L 117 114 L 98 127 M 139 126 L 124 128 L 106 139 M 98 127 Q 87 128 87 138 Q 89 145 96 140 Q 101 146 106 139" stroke="#1C54B8" stroke-width="3.1"/>
+    <path d="M 148 152 L 132 173 L 107 159 M 164 153 L 142 184 Q 135 193 124 187 L 98 173 M 107 159 L 97 151 Q 90 146 86 154 L 79 172 Q 77 181 88 180 L 98 173 Z" stroke="#1C54B8" stroke-width="3.1"/>
+    <path d="M 181 151 L 203 154 Q 213 154 214 165 L 212 186 M 161 158 L 171 168 L 198 169 L 197 186 M 195 186 L 214 186 Q 231 186 229 196 H 198 Q 193 196 195 186 Z" stroke="#1C54B8" stroke-width="3.1"/>
+    <path d="M 87 165 L 99 170 M 200 176 L 211 176 M 146 164 L 156 169 M 179 158 L 193 159" stroke="#5291EA" stroke-width="2.4"/>
+    <circle cx="65" cy="69" r="4" stroke="#ED8A1D" stroke-width="3.2"/>
+    <path d="M 301 146 V 164 M 292 155 H 310 M 87 45 V 57 M 81 51 H 93" stroke="#5291EA" stroke-width="2.4"/>
+    <circle cx="264" cy="177" r="3" fill="#93BAEA" stroke="#93BAEA" stroke-width="1.85"/>
+    <circle cx="44" cy="122" r="2" fill="#93BAEA" stroke="#93BAEA" stroke-width="1.85"/>
+    </g>
+    <g transform="translate(53 38) scale(.58)" fill="none">
+  <rect x="12" y="12" width="104" height="104" rx="29" fill="#245CC4"/>
+  <path d="M28 47C32 72 33 87 44 87S56 52 64 52 72 87 83 87 96 63 101 41" stroke="#EAF5FF" stroke-width="10.5" stroke-linecap="round"/>
+  <circle cx="64" cy="51" r="12.5" fill="#245CC4"/>
+  <circle cx="64" cy="51" r="8.5" fill="#FFBD73"/>
+    </g>
+    <g font-family="Lato, Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" fill="#102E57" font-weight="bold">
+      <text x="135" y="90" font-size="43">问弦</text>
+      <text x="235" y="90" fill="#235DCD" font-size="47" letter-spacing="-1.4">WenChord</text>
+      <text x="59" y="184" font-size="56">一步步看懂，</text>
+      <text x="59" y="256" font-size="56">再用自己的话讲出来。</text>
+      <rect x="61" y="305" width="368" height="68" rx="34" fill="#205BCD"/>
+      <path d="M93 327Q93 324 96 326L115 337Q119 339 115 341L96 352Q93 354 93 351Z" fill="#FFF"/>
+      <text x="134" y="348" font-size="25" fill="#FFF">播放《第三行》</text>
+      <path d="M316 325V353" stroke="#A3C6FF" stroke-width="2"/>
+      <text x="338" y="348" font-size="25" fill="#E8F2FF">00:45</text>
+    </g>
+  </g>
+</svg>

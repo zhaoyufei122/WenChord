@@ -2130,7 +2130,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     if(S.page!==p.t || S.jobs.size) toast('已回答 · '+short(p.q,26));
   }
 
-  // ---------- 存储（本机服务，见 serve.mjs） ----------
+  // ---------- 存储（本机服务，见 runtime/server.mjs） ----------
   async function saveQA(qa) {
     if (!S.db) return false;
     const put = () => S.db.doc('qa/' + qa.id).set(clean(qa));

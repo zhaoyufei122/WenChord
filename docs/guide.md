@@ -4,15 +4,15 @@
 
 ## 安装与退出
 
-- **Windows 10 / 11 x64** 只需要一个 `WenChord-0.4.5-Windows-x64.exe`。双击，确认首次联网下载运行环境。程序从 [Node.js 官网](https://nodejs.org/en/blog/release/v22.23.2) 获取 Windows x64 版 Node.js，校验 SHA-256 后保存在 `%LOCALAPPDATA%\WenChord`，以后重复使用。内测包未签名，尚待 Windows 真机验证。
-- **Ubuntu / Debian x64** 打开 `WenChord-0.4.5-Linux-amd64.deb` 安装，从应用菜单启动「问弦 WenChord」。包内带运行环境。
-- **已有源码** 在项目目录运行 `node serve.mjs`。需要 Node.js 18 或更新版本。
+- **Windows 10 / 11 x64** 只需要一个 `WenChord-0.4.6-Windows-x64.exe`。双击，确认首次联网下载运行环境。程序从 [Node.js 官网](https://nodejs.org/en/blog/release/v22.23.2) 获取 Windows x64 版 Node.js，校验 SHA-256 后保存在 `%LOCALAPPDATA%\WenChord`，以后重复使用。内测包未签名，尚待 Windows 真机验证。
+- **Ubuntu / Debian x64** 打开 `WenChord-0.4.6-Linux-amd64.deb` 安装，从应用菜单启动「问弦 WenChord」。包内带运行环境。
+- **已有源码** 在项目目录运行 `node .`。需要 Node.js 18 或更新版本。
 
 程序在本机运行。Windows 和 Linux 都能通过已安装的 Edge、Chrome 或 Chromium 打开独立窗口，无法启动时使用默认浏览器。设置环境变量 `WENCHORD_BROWSER=1` 可直接使用默认浏览器。首次打开可以选自己的 AI，也可以点「先试一节示例课」。关掉窗口后本机服务仍在。要结束会话，在右上角的 AI 菜单点「退出问弦」。
 
 ### Linux 窗口
 
-v0.4.5 的 Linux 桌面窗口把窗口按钮并入原有顶栏，拖动空白处可以移动。用 Alt 和左右方向键后退或前进。安装包自带 Node.js，另有可选的 Electron 桌面模式。系统安装了 `/usr/bin/electron`，或通过 `WENCHORD_ELECTRON` 指定可执行文件的绝对路径时，启动器会优先尝试它。未配置或启动失败会改用浏览器。设置 `WENCHORD_WINDOW=chrome` 可直接用浏览器窗口。两种窗口共用学习记录。
+v0.4.6 的 Linux 桌面窗口把窗口按钮并入原有顶栏，拖动空白处可以移动。用 Alt 和左右方向键后退或前进。安装包自带 Node.js，另有可选的 Electron 桌面模式。系统安装了 `/usr/bin/electron`，或通过 `WENCHORD_ELECTRON` 指定可执行文件的绝对路径时，启动器会优先尝试它。未配置或启动失败会改用浏览器。设置 `WENCHORD_WINDOW=chrome` 可直接用浏览器窗口。两种窗口共用学习记录。
 
 ### 首页右侧的图
 
@@ -69,7 +69,7 @@ v0.4.5 的 Linux 桌面窗口把窗口按钮并入原有顶栏，拖动空白处
 在项目目录运行下面的命令。需要 Node.js 18 或更高版本，直接使用项目自带的依赖。
 
 ```sh
-node preview.mjs
+npm run preview
 ```
 
 打开终端打印的地址，或双击 `local/preview/index.html`。四节示例可以离线浏览，使用示例数据。在「学习档案」点「整理示例」可以离线体验知识树的调整预览。可以逐步看推导、拖动图表、探索学习地图和查看复述反馈。离线版只生成提问草稿，发送问题需要启动本机服务。
@@ -87,10 +87,10 @@ node preview.mjs
 ## 用自己的问题学习
 
 ```sh
-node serve.mjs
+node .
 ```
 
-服务启动后会打开[本机学习空间](http://127.0.0.1:4186/)。用 `node serve.mjs run` 可以在前台运行，自行打开浏览器。停止服务用 `node serve.mjs stop`。
+服务启动后会打开[本机学习空间](http://127.0.0.1:4186/)。用 `node . run` 可以在前台运行，自行打开浏览器。停止服务用 `node . stop`。
 
 ### 数据放在哪里
 
@@ -99,7 +99,7 @@ node serve.mjs
 如需独立试用，可在启动前设置 `WENCHORD_HOME` 指向空目录，`WENCHORD_PORT` 指定端口。例如在 macOS 或 Linux 终端运行
 
 ```sh
-WENCHORD_HOME="$HOME/.wenchord-try" WENCHORD_PORT=4187 node serve.mjs
+WENCHORD_HOME="$HOME/.wenchord-try" WENCHORD_PORT=4187 node .
 ```
 
 ### 选择模型
@@ -107,8 +107,8 @@ WENCHORD_HOME="$HOME/.wenchord-try" WENCHORD_PORT=4187 node serve.mjs
 点右上角的 AI 名称，选中已有连接即可切换。按 ↑ 或 ↓ 浏览，按 Esc 返回。点连接右侧的「…」可以测试或管理连接。可以添加多个 API，接入不同模型。切换后下一问采用新选择，已发出的请求保持原连接。
 
 - **已登录的客户端** 支持 [Claude Code](https://claude.com/claude-code) 和 [Codex CLI](https://developers.openai.com/codex/noninteractive/)。先在自己的电脑上安装并登录对应客户端，重启问弦即可识别。Codex 当前只发文字，等待客户端返回最终回答。问弦不索取账号密码。
-- **添加 API** 填 Chat Completions 基础地址、模型 ID 和自己的密钥。远程地址须使用 HTTPS。免密的本机接口可以不填密钥。点「测试连接」只发送一条短消息，可能产生费用。模型需要能按照[回答格式](../answer-spec.md)返回内容，图片支持取决于模型。
-- **本机脚本** 可在 [settings.json](../schema.md#settingsjson) 登记可信程序。它从标准输入接收文字，向标准输出写回答，自行管理登录。
+- **添加 API** 填 Chat Completions 基础地址、模型 ID 和自己的密钥。远程地址须使用 HTTPS。免密的本机接口可以不填密钥。点「测试连接」只发送一条短消息，可能产生费用。模型需要能按照[回答格式](../src/ai/prompts/lesson.md)返回内容，图片支持取决于模型。
+- **本机脚本** 可在 [settings.json](data-format.md#settingsjson) 登记可信程序。它从标准输入接收文字，向标准输出写回答，自行管理登录。
 
 界面只在数据目录的 `connections.json` 里记住连接名称、地址和模型。密钥保存在服务内存里，退出服务后需要重新输入。请勿将密钥填入地址、备注名或模型 ID。
 
@@ -130,7 +130,7 @@ WENCHORD_HOME="$HOME/.wenchord-try" WENCHORD_PORT=4187 node serve.mjs
 
 开题、回答和整理会消耗所选服务的额度。模型可能收到你的学习偏好、知识点和薄弱处、项目背景、最近的问答、引用和本次附图。使用远程接口前请确认这些内容可以发送。
 
-从界面选择连接后，默认只手动整理档案。点「现在整理」或设置 `autoDigest` 为 `true` 时，待整理的历史问答会发给所选模型。「AI 整理目录」单独按需运行。生成预览时发送临时序号、知识点名称、现有路径、固定标记和填写的整理要求。原始问答、掌握度、个人简介和笔记留在这次请求之外。具体设置见[文件格式](../schema.md)。
+从界面选择连接后，默认只手动整理档案。点「现在整理」或设置 `autoDigest` 为 `true` 时，待整理的历史问答会发给所选模型。「AI 整理目录」单独按需运行。生成预览时发送临时序号、知识点名称、现有路径、固定标记和填写的整理要求。原始问答、掌握度、个人简介和笔记留在这次请求之外。具体设置见[文件格式](data-format.md)。
 
 Claude Code 模式可以添加本机资料目录，问题中明确写出的本机路径也可能加入资料。默认可读取学习项目和已加入的资料，允许检索网页和往项目的 `files/` 保存材料。添加资料前请检查有无敏感信息。
 
@@ -139,15 +139,19 @@ Claude Code 模式可以添加本机资料目录，问题中明确写出的本�
 在 macOS 或 Linux 上，从当前源码目录运行
 
 ```sh
-bash install.sh
+bash scripts/install.sh
 ```
 
-脚本把当前版本安装到 `~/.claude/skills/wenchord/`，创建「问弦 WenChord」快捷方式并打开首页。缺少合适的 Node.js 时会尝试下载。更新时从新版目录再执行一次。使用 Claude Code 时也可以输入 `/wenchord`。卸载步骤见 [SKILL.md](../SKILL.md)。本轮内测只分发 Windows 和 Linux 包。
+脚本把当前版本安装到 `~/.claude/skills/wenchord/`，创建「问弦 WenChord」快捷方式并打开首页。缺少合适的 Node.js 时会尝试下载。更新时从新版目录再执行一次。使用 Claude Code 时也可以输入 `/wenchord`。卸载步骤见 [scripts/claude/SKILL.md](../scripts/claude/SKILL.md)。本轮内测只分发 Windows 和 Linux 包。
 
 ## 开发
 
+源程序集中在 [src](../src) 下。命令入口是 [wenchord.mjs](../src/wenchord.mjs)。界面在 [ui](../src/ui)，项目、学习档案和知识树在 [learning](../src/learning)，模型连接和教学提示词在 [ai](../src/ai)，本机服务和窗口启动在 [runtime](../src/runtime)。
+
+- 在源码根目录运行 `npm start` 或 `node .` 启动，运行 `node . --version` 查看版本。
+- 运行 `npm run site` 生成独立的宣传片放映页和示例课，直接打开 `local/site/index.html`。
 - `npm test` 检查页面脚本、记录与模型通信，使用临时数据与模拟服务。
-- `node check.mjs <项目目录>` 检查数据格式，并用 Chrome 在四种屏幕尺寸下测试交互。
+- `node scripts/check-project.mjs <项目目录>` 检查数据格式，并用 Chrome 在六种屏幕尺寸下测试交互。
 - [打包、验收与从旧版本继续开发](releases.md)
 - [设计记录](design.md) · [学习方法](learning-science.md) · [维护说明](../AGENTS.md)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// 装好以后做的事：install.sh 最后运行它。图标坏了、程序挪了地方，也可以单独运行：node setup.mjs
+// 装好以后做的事：scripts/install.sh 最后运行它。图标坏了、程序挪了地方，也可以单独运行：node scripts/shortcuts.mjs
 //   1. 读取本机配置
-//   2. 做「问弦 WenChord」图标：Mac 上放进「应用程序」（mac/make-app.mjs），Linux 上放进应用菜单（linux/make-launcher.mjs）
+//   2. 做「问弦 WenChord」图标：Mac 上放进「应用程序」（scripts/launchers/macos.mjs），Linux 上放进应用菜单（scripts/launchers/linux.mjs）
 //   3. 桌面上放一个指向它的快捷方式
 //   4. 打开它：服务在后台开起来，浏览器打开首页
 //   5. 打印几句用法
@@ -14,7 +14,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-import { NAME, ID, servicePort, dataDir } from './identity.mjs';
+import { NAME, ID, servicePort, dataDir } from '../src/runtime/environment.mjs';
 const PORT = servicePort();
 const MAC = process.platform === 'darwin';
 const LINUX = process.platform === 'linux';
@@ -37,7 +37,7 @@ if (!MAC && !LINUX) {
 // 2. 图标
 fs.mkdirSync(DATA, { recursive: true });
 fs.mkdirSync(APP_DIR, { recursive: true });
-const maker = MAC ? path.join(HERE, 'mac', 'make-app.mjs') : path.join(HERE, 'linux', 'make-launcher.mjs');
+const maker = MAC ? path.join(HERE, 'launchers', 'macos.mjs') : path.join(HERE, 'launchers', 'linux.mjs');
 execFileSync(process.execPath, [maker, APP_DIR], { stdio: 'inherit' });
 
 // 3. 桌面快捷方式；那里已经有别的同名东西就不动
@@ -101,7 +101,7 @@ console.log(`
   · 出题时可以继续追问。点问题旁的 × 只停止该条回答。
   · 学习记录保存在这台电脑上（${DATA.replace(os.homedir(), '~')}），提问内容和相关上下文会发给当前模型。
   · Claude Code 模式下可以在「资料」里加文件夹。
-  · 更新时在新版源代码目录运行 bash install.sh。
+  · 更新时在新版源代码目录运行 bash scripts/install.sh。
 ${notes.length ? '\n还要注意\n' + notes.map((n) => '  · ' + n).join('\n') + '\n' : ''}`);
 
 function writable(dir) {

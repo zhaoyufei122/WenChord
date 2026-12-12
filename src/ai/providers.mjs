@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { backendConfig } from './compatible.mjs';
+import { backendConfig } from './chat-completions.mjs';
 
 export function clientPath(name, env=process.env, platform=process.platform) {
   const win = platform === 'win32';

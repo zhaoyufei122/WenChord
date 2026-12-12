@@ -7,14 +7,14 @@ description: 打开问弦 WenChord 学习空间，创建学习项目，查看学
 
 这个 skill 所在的文件夹（上面写的 Base directory，一般是 `~/.claude/skills/wenchord`）就是整个程序。学是在浏览器的网页里学，Claude Code 只负责打开、更新、修问题。跟用户说话用中文、用大白话，不讲技术细节，除非他问。
 
-下面的命令里，`$VL` 指这个文件夹。先用 `uname -s` 确认平台。下文用的是默认端口和数据目录。若已设置 `WENCHORD_PORT` 或 `WENCHORD_HOME`，以设置为准。若 `~/.wenchord/` 尚不存在且已有 `~/.vibe-learning/`，下文的数据目录都指向后者。
+下面的命令里，`$WC` 指这个文件夹。先用 `uname -s` 确认平台。下文用的是默认端口和数据目录。若已设置 `WENCHORD_PORT` 或 `WENCHORD_HOME`，以设置为准。若 `~/.wenchord/` 尚不存在且已有 `~/.vibe-learning/`，下文的数据目录都指向后者。
 
 ## 打开
 
 - **Linux**：`gtk-launch wenchord`（没有 `gtk-launch` 就运行 `bash ~/.local/share/wenchord/launcher.sh`）。
 - **Mac**：`open -a "问弦 WenChord"`。
 
-它会在后台开好本机服务（`http://127.0.0.1:4186`），再在浏览器里打开首页。找不到这个启动项（Linux 上 `~/.local/share/applications/wenchord.desktop` 不在，Mac 上找不到应用），运行 `node "$VL/setup.mjs"` 重新做图标、打开首页（没有 `node` 命令，就用 `~/.wenchord/_node/bin/node`）。
+它会在后台开好本机服务（`http://127.0.0.1:4186`），再在浏览器里打开首页。找不到这个启动项（Linux 上 `~/.local/share/applications/wenchord.desktop` 不在，Mac 上找不到应用），运行 `node "$WC/scripts/shortcuts.mjs"` 重新做图标、打开首页（没有 `node` 命令，就用 `~/.wenchord/_node/bin/node`）。
 
 打开以后，用一两句话告诉他首页在浏览器里开好了。他是第一次用、或者问怎么用，照下面「怎么用」讲给他。
 
@@ -42,7 +42,7 @@ curl -s --noproxy '*' -X POST -H 'Content-Type: application/json' -H 'Origin: ht
 
 ## 更新
 
-在新版问弦的源码目录中运行 `bash install.sh`。脚本从本地安装，不会从其他项目拉取代码。安装目录和学习记录分开存放。
+在新版问弦的源码目录中运行 `bash scripts/install.sh`。脚本从本地安装，不会从其他项目拉取代码。安装目录和学习记录分开存放。
 
 ## 讲我的项目
 
@@ -54,15 +54,15 @@ curl -s --noproxy '*' -X POST -H 'Content-Type: application/json' -H 'Origin: ht
 
 ## 出问题
 
-- **点图标没反应、首页打不开**：运行 `node "$VL/serve.mjs"` 看它说什么；日志在 `~/.wenchord/server.log`。端口被占了，告诉他是哪个程序占的。
-- **页面上说「找不到 claude 命令」**：Claude Code 换了位置或者重装过，运行 `node "$VL/setup.mjs"` 重新做图标。
+- **点图标没反应、首页打不开**：运行 `node "$WC"` 看它说什么；日志在 `~/.wenchord/server.log`。端口被占了，告诉他是哪个程序占的。
+- **页面上说「找不到 claude 命令」**：Claude Code 换了位置或者重装过，运行 `node "$WC/scripts/shortcuts.mjs"` 重新做图标。
 - **页面上说「没有登录」**：让他在终端运行 `claude`，照提示登录。
-- **页面上说「连不上 Claude」**：先看终端里的 Claude Code 能不能用。他上网要开代理的话，让他打开代理。图标每次打开会自己去找代理设置：先找登录 shell 里的（Mac 上一般写在 `~/.zshrc`，Linux 上一般写在 `~/.bashrc` 或 `~/.profile`）；Linux 上找不到时，再用系统设置里的手动代理（GNOME「设置 → 网络 → 网络代理」）。改过代理要重新点一下图标；服务已经开着的，先运行 `node "$VL/serve.mjs" stop`。
+- **页面上说「连不上 Claude」**：先看终端里的 Claude Code 能不能用。他上网要开代理的话，让他打开代理。图标每次打开会自己去找代理设置：先找登录 shell 里的（Mac 上一般写在 `~/.zshrc`，Linux 上一般写在 `~/.bashrc` 或 `~/.profile`）；Linux 上找不到时，再用系统设置里的手动代理（GNOME「设置 → 网络 → 网络代理」）。改过代理要重新点一下图标；服务已经开着的，先运行 `node "$WC" stop`。
 - **用量到上限**：等额度恢复再问。
 
 ## 卸载
 
-先 `node "$VL/serve.mjs" stop`，再删掉：
+先 `node "$WC" stop`，再删掉：
 
 - **Linux**：`~/.local/share/applications/wenchord.desktop`、桌面上的 `wenchord.desktop`、`~/.local/share/wenchord/`（启动脚本和图标）。
 - **Mac**：「应用程序」里的 `问弦 WenChord.app`、桌面上的「问弦 WenChord」快捷方式。
@@ -71,4 +71,4 @@ curl -s --noproxy '*' -X POST -H 'Content-Type: application/json' -H 'Origin: ht
 
 ## 改它
 
-想改页面、回答的样子，或者换成别的 AI，在 `$VL` 里开一个 Claude Code 会话，先读 `AGENTS.md`。
+想改页面、回答的样子，或者换成别的 AI，在 `$WC` 里开一个 Claude Code 会话，先读 `AGENTS.md`。

@@ -17,3 +17,9 @@ export function dataDir(env=process.env, home=os.homedir()) {
   const previous = path.join(home,'.vibe-learning');
   return fs.existsSync(fresh) || !fs.existsSync(previous) ? fresh : previous;
 }
+
+export function endpoint(env=process.env) {
+  const HOST = '127.0.0.1';
+  const PORT = servicePort(env);
+  return { HOST, PORT, BASE: 'http://' + HOST + ':' + PORT };
+}

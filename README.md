@@ -1,9 +1,11 @@
 <p align="center">
-  <img src="docs/media/cover.png" width="100%" alt="问弦 WenChord · 一步步看懂，再用自己的话讲出来。费曼学习法 × 大语言模型。">
+  <a href="https://zhaoyufei122.github.io/WenChord/#play">
+    <img src="docs/media/watch.svg" width="100%" alt="问弦 WenChord · 一步步看懂，再用自己的话讲出来。点击播放 45 秒短片《第三行》。">
+  </a>
 </p>
 
 <p align="center">
-  <a href="#安装"><b>下载问弦</b></a>　·　<a href="#先试一节课">免账号示例课</a>　·　<a href="#接入自己的-ai">接入 AI</a>　·　<a href="docs/guide.md">使用指南</a>
+  <a href="https://zhaoyufei122.github.io/WenChord/#play"><b>▶ 看宣传片</b></a>　·　<a href="https://zhaoyufei122.github.io/WenChord/demo/gradient.html"><b>在线试一课</b></a>　·　<a href="#安装">下载问弦</a>　·　<a href="#接入自己的-ai">接入 AI</a>　·　<a href="docs/guide.md">使用指南</a>
 </p>
 
 你问 ChatGPT，梯度下降是怎么回事。AI 写完了整页推导，你还停在第三行。
@@ -13,7 +15,7 @@
 问弦是一款基于费曼学习法和大语言模型的交互式学习软件。点「下一步」，一次看一行。哪里没懂，就点那一行的问号。临时想到别的问题，选中一句话在右侧追问，原来的推导留在眼前。
 
 <p align="center">
-  <a href="docs/media/wenchord.mp4?raw=1">
+  <a href="https://zhaoyufei122.github.io/WenChord/#play">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/poster.png">
       <img src="docs/media/lesson.gif" width="100%" alt="分步展开梯度下降的推导，点第三行的问号，再选中「向右走」在右侧追问。点击动图可看完整演示。">
@@ -22,35 +24,35 @@
 </p>
 
 <p align="center">
-  <a href="docs/media/wenchord.mp4?raw=1"><b>▶ 看完整演示《第三行》</b></a>　45 秒 · 1080p · 配乐动画
+  <a href="https://zhaoyufei122.github.io/WenChord/#play">观看《第三行》</a>　·　45 秒 · 1080p · 配乐动画　·　<a href="docs/media/wenchord.mp4?raw=1">下载 MP4</a>
 </p>
 
-**如果一步跨过最低点，损失就一定变大吗？** 短片后半段，拖一拖学习率，再试着把原因讲给同学听。[自己算一次](#先试一节课)
+**如果一步跨过最低点，损失就一定变大吗？** 短片后半段，拖一拖学习率，再试着把原因讲给同学听。[打开示例课，自己算一次](https://zhaoyufei122.github.io/WenChord/demo/gradient.html)
 
 ## 安装
 
-[**v0.4.5 预览版**](https://github.com/zhaoyufei122/WenChord/releases/tag/v0.4.5) · [SHA256 校验文件](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.5/SHA256SUMS) · [从源码运行](#从源码运行)
+[**v0.4.6 预览版**](https://github.com/zhaoyufei122/WenChord/releases/tag/v0.4.6) · [SHA256 校验文件](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.6/SHA256SUMS) · [从源码运行](#从源码运行)
 
 | 系统 | 安装包 | 第一次打开 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [下载 Windows 版 · EXE](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.5/WenChord-0.4.5-Windows-x64.exe) | 双击运行，首次联网下载并校验 Node.js，以后复用缓存。 |
-| Ubuntu / Debian x64 | [下载 Linux 版 · DEB](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.5/WenChord-0.4.5-Linux-amd64.deb) | 双击安装，从应用菜单打开问弦。包内已带 Node.js。 |
+| Windows 10 / 11 x64 | [下载 Windows 版 · EXE](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.6/WenChord-0.4.6-Windows-x64.exe) | 双击运行，首次联网下载并校验 Node.js，以后复用缓存。 |
+| Ubuntu / Debian x64 | [下载 Linux 版 · DEB](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.6/WenChord-0.4.6-Linux-amd64.deb) | 双击安装，从应用菜单打开问弦。包内已带 Node.js。 |
 
 首次打开可以点 **先试一节示例课**，不用注册账号，也不用配置密钥。安装包尚未签名，Windows 首次运行仍需真机验证。Linux 的无边框窗口使用可选的 Electron，未安装或启动失败时会回到浏览器。[启动与退出说明](docs/guide.md#安装与退出)
 
 ### 从源码运行
 
-下载并解压源码，在含 `package.json` 的目录打开终端。需要 Node.js 18 或更新版本，依赖已随项目提供。
+下载并解压源码。在含 `package.json` 的目录打开终端，运行 `npm start` 或下面的命令。需要 Node.js 18 或更新版本，依赖已随项目提供。
 
 ```sh
-node serve.mjs
+node .
 ```
 
-启动后会打开[本机首页](http://127.0.0.1:4186/)。用 `node serve.mjs stop` 停止服务。只想离线体验时，运行 `node preview.mjs`，再打开 `local/preview/index.html`，可以选梯度下降、向量、自注意力或声音波形。
+启动后会打开[本机首页](http://127.0.0.1:4186/)。用 `node . stop` 停止服务。只想离线体验时，运行 `npm run preview`，再打开 `local/preview/index.html`，可以选梯度下降、向量、自注意力或声音波形。
 
 ## 先试一节课
 
-**无需账号。** 首次打开时点「先试一节示例课」，就能动手试短片里的「梯度下降与学习率」。短片用动画演示这节课，示例中的问答是预设的。
+**无需账号。** [直接在浏览器体验](https://zhaoyufei122.github.io/WenChord/demo/gradient.html)，或在问弦首次启动时点「先试一节示例课」。短片和示例课采用预设问答。在线示例可以翻步、拖动参数，发送新问题需在本机接入自己的 AI。
 
 1. **算一步。** 在第一问点两次「下一步」。第三行算出 `0 − 0.3 × (−4) = 1.2`。点行旁的问号，看看提问框自动带上了什么。
 2. **拖一下。** 保持起点为 0，把学习率从 0.3 调到 0.5，再调到 1。看看箭头落在哪里，损失怎么变。
@@ -71,7 +73,7 @@ node serve.mjs
 
 - **已有客户端**　在本机安装并登录 Claude Code 或 Codex CLI，重启问弦后选择对应客户端。
 - **自己的 API**　点「添加 API」，填入兼容 Chat Completions 的基础地址、模型 ID 和密钥，点「测试连接」，再点「添加并使用」。
-- **本机脚本**　按[脚本配置说明](schema.md#本机脚本)接入自己的程序。
+- **本机脚本**　按[脚本配置说明](docs/data-format.md#本机脚本)接入自己的程序。
 
 学习记录保存在本机。提问时，问题和相关上下文会发给所选服务，测试连接和提问可能产生费用。界面填写的密钥只保存在服务内存里。关闭窗口后服务仍在运行，结束时请在右上角的 AI 菜单点「退出问弦」。[了解数据与隐私](docs/guide.md#记录与隐私)
 
@@ -87,4 +89,4 @@ node serve.mjs
 
 如果问弦帮你弄懂了一步，欢迎点个 **Star**。也欢迎到 [Issues](https://github.com/zhaoyufei122/WenChord/issues) 留下你第一次卡住的地方，写明系统、版本、做了什么和实际看到的结果。请遮住密钥、私人对话和个人资料。
 
-[学习方法](docs/learning-science.md) · [设计记录](docs/design.md) · [版本计划与打包](docs/releases.md) · [开发与测试](docs/guide.md#开发) · [MIT 许可](LICENSE) · [第三方许可](vendor/README.md)
+[源码目录](src/) · [学习方法](docs/learning-science.md) · [设计记录](docs/design.md) · [版本计划与打包](docs/releases.md) · [开发与测试](docs/guide.md#开发) · [MIT 许可](LICENSE) · [第三方许可](vendor/README.md)

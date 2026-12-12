@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 检查一个学习项目：先查 topic.json 和问答的格式，再用无头 Chrome 打开学习页，宽屏、中等窗口、大屏、手机各一次。
-// 用法：node check.mjs <项目目录>      比如 node check.mjs ~/.wenchord/<项目>
+// 用法：node scripts/check-project.mjs <项目目录>      比如 node scripts/check-project.mjs ~/.wenchord/<项目>
 // 页面里放进现有的问答，再加一条把 11 种图都用上的样例问答（回答和问题里各带一处标记、两条备注），再试一遍：点备注、选中后标记和加备注、
 // 展开成整页、左边的目录、打开地图跳回来；点标记再取消、在问题里标记、从地图里的标记节点跳到那处标记；
 // 回答下面的快捷追问、引用和复述，以及复述页、复述合集、新开一页复述再返回。
@@ -14,7 +14,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { renderTopic, renderHome, checkTopic, HERE } from './render.mjs';
+import { APP_ROOT } from '../src/runtime/resources.mjs';
+import { renderTopic, renderHome } from '../src/ui/pages.mjs';
+import { checkTopic } from '../src/learning/library.mjs';
 
 const dir = path.resolve(process.argv[2] ?? '.');
 const lint = checkTopic(dir);
@@ -24,7 +26,7 @@ if (lint.errors.length) {
   process.exit(1);
 }
 // 页面从本机服务的 /_vendor/ 取开源库；这里用 file:// 打开，换成 vendor/ 的文件地址
-const pageHtml = renderTopic(dir).replaceAll('"/_vendor/', '"' + pathToFileURL(path.join(HERE, 'vendor')).href + '/');
+const pageHtml = renderTopic(dir).replaceAll('"/_vendor/', '"' + pathToFileURL(path.join(APP_ROOT, 'vendor')).href + '/');
 const chrome = process.env.CHROME || [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -913,7 +915,7 @@ const home=renderHome({topics:[
   {slug:'one',title:'控制',count:1,illustration:'robotics'},
   {slug:'two',title:'测向',count:1,illustration:'doa'}
 ]}, {preview:true,label:'离线检查'});
-fs.writeFileSync(homeFile,home.replace('<title>',()=>'<base href="'+pathToFileURL(HERE+'/').href+'"><title>')
+fs.writeFileSync(homeFile,home.replace('<title>',()=>'<base href="'+pathToFileURL(APP_ROOT+'/').href+'"><title>')
   .replaceAll('"/_vendor/', '"vendor/').replace('</html>',`
 <script>
 window.addEventListener('load',()=>{

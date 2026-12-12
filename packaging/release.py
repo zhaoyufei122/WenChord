@@ -23,10 +23,15 @@ LINUX_HASH = 'd60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307'
 WINDOWS_HASH = '0d0f5e39f9f3d9587bc19f73eab3c2c9c4903fd02d6dbf9c853dd81b3d95fad4'
 TAR = 'node-v'+NODE+'-linux-x64'
 RUNTIME = Path.home()/'.nvm/.cache/bin'/TAR/(TAR+'.tar.xz')
-FILES = """LICENSE package.json serve.mjs render.mjs progress.mjs tree.mjs compatible.mjs connections.mjs
-  identity.mjs ui.mjs preview.mjs ui.css home.html template.html me.html connections.html layout.html
-  illustration.mjs
-  mac/icon.svg answer-spec.md topic-spec.md source-spec.md progress-spec.md tree-spec.md
+# 只打包明确列出的运行文件，源码、个人目录和测试彼此独立。
+FILES = """LICENSE package.json src/wenchord.mjs src/assets/mark.svg
+  src/runtime/environment.mjs src/runtime/resources.mjs src/runtime/server.mjs src/runtime/window.mjs
+  src/learning/examples.mjs src/learning/knowledge-tree.mjs src/learning/library.mjs src/learning/mastery.mjs
+  src/ai/providers.mjs src/ai/chat-completions.mjs
+  src/ai/prompts/lesson.md src/ai/prompts/plan.md src/ai/prompts/review.md
+  src/ai/prompts/organize.md src/ai/prompts/materials.md
+  src/ui/pages.mjs src/ui/shell.mjs src/ui/illustrations.mjs src/ui/theme.css
+  src/ui/lesson.html src/ui/library.html src/ui/profile.html src/ui/model-picker.html src/ui/settings.html
   vendor/README.md vendor/marked.min.js vendor/marked.LICENSE.md vendor/purify.min.js
   vendor/dompurify.LICENSE vendor/katex/LICENSE vendor/katex/katex.min.js vendor/katex/katex.min.css""".split()
 DLLS = {
@@ -62,7 +67,7 @@ def sources():
 
 def resources():
     # 从项目图标取 PNG，打包成 Win32 标准图标组及应用清单。
-    icns = (REPO/'mac/icon.icns').read_bytes()
+    icns = (REPO/'src/assets/icon.icns').read_bytes()
     pos, icons = 8, {}
     while pos < len(icns):
         length, = struct.unpack_from('>I', icns, pos+4)
@@ -147,9 +152,9 @@ def linux(data,out):
         dst.parent.mkdir(exist_ok=True,parents=True)
         dst.write_bytes(body)
     shutil.copy('node',app/'node')
-    (app/'desktop').mkdir(exist_ok=True)
+    (app/'src/desktop').mkdir(exist_ok=True)
     for file in ('main.cjs','preload.cjs','package.json','icon.png'):
-        shutil.copyfile(REPO/'desktop'/file,app/'desktop'/file)
+        shutil.copyfile(REPO/'src/desktop'/file,app/'src/desktop'/file)
 
     def put(name,text,mode=0o644):
         dst=root/name
@@ -169,7 +174,7 @@ Description: WenChord interactive learning with personal AI connections
 ''')
     put('usr/bin/wenchord','''#!/bin/sh
 export PATH="$HOME/.local/bin:/opt/wenchord:$PATH"
-exec /opt/wenchord/node /opt/wenchord/serve.mjs "$@"
+exec /opt/wenchord/node /opt/wenchord "$@"
 ''',0o755)
     put('usr/share/applications/wenchord.desktop','''[Desktop Entry]
 Type=Application
@@ -183,10 +188,10 @@ StartupNotify=false
 StartupWMClass=wenchord
 Keywords=WenChord;学习;问弦;
 ''')
-    put('usr/share/icons/hicolor/scalable/apps/wenchord.svg',(REPO/'mac/icon.svg').read_text())
+    put('usr/share/icons/hicolor/scalable/apps/wenchord.svg',(REPO/'src/assets/mark.svg').read_text())
     icon=root/'usr/share/icons/hicolor/256x256/apps/wenchord.png'
     icon.parent.mkdir(exist_ok=True,parents=True)
-    shutil.copyfile(app/'desktop/icon.png',icon)
+    shutil.copyfile(app/'src/desktop/icon.png',icon)
     put('usr/share/doc/wenchord/copyright',(REPO/'LICENSE').read_text())
     deb=out/f'WenChord-{VERSION}-Linux-amd64.deb'
     subprocess.run(['dpkg-deb','--root-owner-group','-Zxz','-z3','--build',root,deb],check=True,

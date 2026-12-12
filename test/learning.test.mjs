@@ -6,11 +6,13 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { EventEmitter } from 'node:events';
 import { Readable } from 'node:stream';
-import { backendConfig, startCompatible } from '../compatible.mjs';
-import { dataDir, servicePort } from '../identity.mjs';
-import { HERE, listTopics, renderTopic, renderHome, renderMe } from '../render.mjs';
-import { createTreePlanner, treeMoves } from '../tree.mjs';
-import { learnerBlock, mentionsConcept, meBrief, readProgress, saveProgress, mergeDigest, editConcept, conceptPath, meData } from '../progress.mjs';
+import { backendConfig, startCompatible } from '../src/ai/chat-completions.mjs';
+import { dataDir, servicePort } from '../src/runtime/environment.mjs';
+import { sourceFile } from '../src/runtime/resources.mjs';
+import { listTopics } from '../src/learning/library.mjs';
+import { renderTopic, renderHome, renderMe } from '../src/ui/pages.mjs';
+import { createTreePlanner, treeMoves } from '../src/learning/knowledge-tree.mjs';
+import { learnerBlock, mentionsConcept, meBrief, readProgress, saveProgress, mergeDigest, editConcept, conceptPath, meData } from '../src/learning/mastery.mjs';
 
 function scratch(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'vibe-test-'));
@@ -107,7 +109,7 @@ test('用临时目录在内存里走一遍建项目、开题、回答、存储�
   process.env.WENCHORD_API_KEY='mock-only';
   process.env.WENCHORD_MODEL='tutor';
   process.env.WENCHORD_BASE_URL='http://localhost:11434/v1';
-  const {handle}=await import('../serve.mjs');
+  const {handle}=await import('../src/runtime/server.mjs');
   const origin='http://127.0.0.1:4198';
   let calls=0;
   globalThis.fetch=async (_,opts)=>{
@@ -151,7 +153,7 @@ test('用临时目录在内存里走一遍建项目、开题、回答、存储�
   assert.equal(me.pending,1);
   assert.equal(JSON.parse((await api('/api/home')).output).topics[0].lastId,'qa1');
   assert.equal(calls,2);
-  assert.ok(fs.existsSync(path.join(HERE,'ui.css')));
+  assert.ok(fs.existsSync(sourceFile('ui', 'theme.css')));
 });
 
 test('档案目录兼容旧记录，保留手动分类，恢复后仍有原来的自动路径',t=>{

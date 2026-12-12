@@ -1,7 +1,7 @@
 // AI 只能为本次临时序号选择目录。预览和撤销放在本机服务内存里，确认时重读档案。
 import { randomUUID } from 'node:crypto';
-import fs from 'node:fs';
-import { category, meData, parseObject, readProgress, saveProgress } from './progress.mjs';
+import { readPrompt } from '../runtime/resources.mjs';
+import { category, meData, parseObject, readProgress, saveProgress } from './mastery.mjs';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const location=c=>({area:c.area,categoryPath:c.categoryPath});
@@ -39,7 +39,7 @@ export function createTreePlanner(root) {
     const {concepts}=meData(root,progress);
     if(!concepts.some(c=>!c.manualPath)) return {moves:[]};
     const items=concepts.map((c,i)=>({n:i+1,name:c.name,path:c.path,...(c.manualPath?{fixed:true}:{})}));
-    const spec=fs.readFileSync(new URL('tree-spec.md',import.meta.url),'utf8');
+    const spec=readPrompt('organize');
     const result=await generate(spec+'\n'+JSON.stringify({goal,items}));
     if (result.error) return {error:result.error};
     const moves=treeMoves(concepts,parseObject(result.text));

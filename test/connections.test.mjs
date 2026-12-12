@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import vm from 'node:vm';
 import {Readable} from 'node:stream';
 import {EventEmitter} from 'node:events';
-import {createConnections,startTextClient} from '../connections.mjs';
+import {createConnections,startTextClient} from '../src/ai/providers.mjs';
 
 const tmp=t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'问弦 试用-'));
@@ -74,8 +74,9 @@ test('从空目录启动，测试连接不建档，切换模型后两个在途�
   for(const k of Object.keys(process.env)) if(/^(WENCHORD|VIBE_LEARNING)_/.test(k)) delete process.env[k];
   process.env.WENCHORD_HOME=root;
   process.env.WENCHORD_PORT='4199';
-  const server=process.env.WC_TEST_APP ? pathToFileURL(path.join(process.env.WC_TEST_APP,'serve.mjs')) : new URL('../serve.mjs',import.meta.url);
-  const {handle,windowBrowser}=await import(server);
+  const server=process.env.WC_TEST_APP ? pathToFileURL(path.join(process.env.WC_TEST_APP,'src/runtime/server.mjs')) : new URL('../src/runtime/server.mjs',import.meta.url);
+  const {handle}=await import(server);
+  const {windowBrowser}=await import(new URL('window.mjs',server));
   const edge='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   assert.equal(windowBrowser('win32',{'ProgramFiles(x86)':'C:\\Program Files (x86)'},file=>file===edge),edge);
   assert.equal(windowBrowser('linux',{},file=>file.endsWith('/chromium')),'/usr/bin/chromium');
@@ -168,7 +169,7 @@ test('从空目录启动，测试连接不建档，切换模型后两个在途�
 });
 
 test('界面首次打开可试连接、添加 API 并切到已有账号，切换不会重载页面',async()=>{
-  const {renderHome}=await import('../render.mjs');
+  const {renderHome}=await import('../src/ui/pages.mjs');
   const page=renderHome({topics:[]},{label:'连接 AI',files:false,ready:false});
   const script=[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
   const elements=new Map(), events=[],requests=[];

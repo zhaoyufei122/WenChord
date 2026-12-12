@@ -1,5 +1,5 @@
 // 端到端走一遍：用 Chrome 调试协议按真实时间驱动页面。打开首页，写一句话开新项目，等回答写完，截几张图。
-// 用法：node e2e.mjs <服务地址> <一句话> <截图目录> [最多等几秒]
+// 用法：node scripts/live-session.mjs <服务地址> <一句话> <截图目录> [最多等几秒]
 // 会真的问一次、开一次题，花学习者的额度。用临时数据目录另起一个服务来测，见 AGENTS.md。
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';

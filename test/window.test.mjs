@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {PassThrough} from 'node:stream';
-import {openLinuxWindow,systemSandbox} from '../serve.mjs';
+import {openLinuxWindow,systemSandbox} from '../src/runtime/window.mjs';
 
 const url='http://127.0.0.1:4186/lesson-1/';
 const env={WAYLAND_DISPLAY:'wayland-1',WENCHORD_ELECTRON:'/opt/wenchord/runtime/electron',WENCHORD_API_KEY:'mock-only'};
@@ -18,7 +18,7 @@ function fake(start) {
   function launch(program,args,opts){
     assert.equal(program,env.WENCHORD_ELECTRON);
     assert.equal(opts.env.WENCHORD_API_KEY,undefined);
-    assert.ok(args[0].endsWith('/desktop'));
+    assert.ok(args[0].endsWith('/src/desktop'));
     assert.equal(args.length,2);
     assert.equal(args.at(-1),url);
     assert.equal(opts.detached,true);
@@ -54,7 +54,7 @@ test('缺依赖、进程提前结束或未能载入页面时保留浏览器回�
   }
 });
 
-const script=name=>fs.readFileSync(new URL('../desktop/'+name+'.cjs',import.meta.url),'utf8');
+const script=name=>fs.readFileSync(new URL('../src/desktop/'+name+'.cjs',import.meta.url),'utf8');
 function shell() {
   const opened=[], notifications=[], windows=[];
   const app=Object.assign(new EventEmitter(),{
@@ -89,7 +89,7 @@ function shell() {
   const electron={app,BrowserWindow,dialog:{showOpenDialog:async()=>({filePaths:['/test']})},Menu:{setApplicationMenu(){}},ipcMain,
     screen:{getPrimaryDisplay:()=>({workAreaSize:{width:1400,height:900}})},
     shell:{openExternal:async dest=>opened.push(dest)}};
-  vm.runInNewContext(script('main'),{__dirname:'/app/desktop',URL,
+  vm.runInNewContext(script('main'),{__dirname:'/app/src/desktop',URL,
     process:{argv:['runtime','app',url],stdout:{write:s=>notifications.push(s)}},
     require:s=>s==='node:path'?path:electron});
   return {app,win:windows[0],wc:windows[0].webContents,opened,notifications,ipcMain};
@@ -99,9 +99,9 @@ test('Linux 独立窗口指定问弦的图标与桌面标识',()=>{
   const {app,win}=shell();
   const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url));
   assert.equal(app.desktopName,'wenchord.desktop');
-  assert.equal(JSON.parse(read('desktop/package.json')).desktopName,app.desktopName);
-  assert.equal(win.options.icon,path.join('/app/desktop','icon.png'));
-  const png=read('desktop/icon.png');
+  assert.equal(JSON.parse(read('src/desktop/package.json')).desktopName,app.desktopName);
+  assert.equal(win.options.icon,path.join('/app/src/desktop','icon.png'));
+  const png=read('src/desktop/icon.png');
   assert.equal(png.readUInt32BE(0),0x89504e47);
   assert.equal(png.readUInt32BE(16),256);
   assert.equal(png.readUInt32BE(20),256);

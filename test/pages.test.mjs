@@ -4,12 +4,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import os from 'node:os';
 import path from 'node:path';
-import { sketches, sketchSvg, normalizeSketch } from '../illustration.mjs';
-import { buildPreview } from '../preview.mjs';
-import { HERE, renderHome, renderMe, renderTopic, listTopics, resumePoints, topicIllustration, normalizeIllustration } from '../render.mjs';
-import { allQAs, meBrief, meData } from '../progress.mjs';
+import { sketches, sketchSvg, normalizeSketch } from '../src/ui/illustrations.mjs';
+import { buildPreview } from '../src/learning/examples.mjs';
+import { APP_ROOT } from '../src/runtime/resources.mjs';
+import { renderHome, renderMe, renderTopic } from '../src/ui/pages.mjs';
+import { listTopics, resumePoints, topicIllustration, normalizeIllustration } from '../src/learning/library.mjs';
+import { allQAs, meBrief, meData } from '../src/learning/mastery.mjs';
 
-// 不启动浏览器，测试真实页面脚本拼出的文字和事件。布局、消毒和选区交给 check.mjs。
+// 不启动浏览器，测试真实页面脚本拼出的文字和事件。布局、消毒和选区交给 scripts/check-project.mjs。
 function exercise(html, data = [], extra = '', url = 'file:///index.html') {
   const nodes = new Map();
   function element(id) {
@@ -35,7 +37,7 @@ function exercise(html, data = [], extra = '', url = 'file:///index.html') {
     },
   });
   vm.runInContext('var window=globalThis',ctx);
-  for (const file of ['marked.min.js','katex/katex.min.js']) vm.runInContext(fs.readFileSync(path.join(HERE,'vendor',file),'utf8'),ctx);
+  for (const file of ['marked.min.js','katex/katex.min.js']) vm.runInContext(fs.readFileSync(path.join(APP_ROOT,'vendor',file),'utf8'),ctx);
   const script = html.match(/<script>\s*(\(\(\) => \{[\s\S]*?)<\/script>/)[1];
   vm.runInContext(script.replace(/\}\)\(\);\s*$/,()=>extra+'\n})();'),ctx,{timeout:12000});
   return {element,ctx};

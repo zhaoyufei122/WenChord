@@ -1,20 +1,19 @@
 #!/usr/bin/env node
-// 在 Mac 上做一个「问弦 WenChord.app」：双击它，和在终端里运行 node serve.mjs 一样，
+// 在 Mac 上做一个「问弦 WenChord.app」：双击它，和在终端里运行 node . 一样，
 // 服务没开就在后台开起来，再在浏览器里打开首页。它自己没有窗口。
-// 用法：node mac/make-app.mjs [放在哪个文件夹]（默认 /Applications，写不进去就放 ~/Applications）
+// 用法：node scripts/launchers/macos.mjs [放在哪个文件夹]（默认 /Applications，写不进去就放 ~/Applications）
 // 应用里记着 node 和这个项目的位置，还有现在终端里的 PATH（从程序坞、启动台打开的应用拿不到终端的 PATH，
 // 就找不到 claude）。项目搬了家、命令行工具装到了别处，重新运行一次。
 // 上网要走代理、代理写在 ~/.zshrc 这类文件里的：应用每次打开时从登录 shell 里取一次代理设置，交给 claude。
-// 图标的原图是 icon.svg，icon.icns 是用它生成的。
+// 图标的原图是 mark.svg，icon.icns 是用它生成的。
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.dirname(HERE);
-import { NAME, ID, ENV } from '../identity.mjs';
+import { APP_ROOT, sourceFile } from '../../src/runtime/resources.mjs';
+import { NAME, ID, ENV } from '../../src/runtime/environment.mjs';
 
 if (process.platform !== 'darwin') {
   console.error('只能在 Mac 上用。');
@@ -38,7 +37,7 @@ if (fs.existsSync(app)) {
 const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 const exports = [['PATH', process.env.PATH], ...ENV.map((k) => [k, process.env[k]])].filter(([, v]) => v).map(([k, v]) => `export ${k}=${q(v)}`);
 const launcher = `#!/bin/bash
-# 由 ${q(path.join(REPO, 'mac', 'make-app.mjs'))} 生成。服务没开就在后台开起来，再在浏览器里打开首页。
+# 由 ${q(fileURLToPath(import.meta.url))} 生成。服务没开就在后台开起来，再在浏览器里打开首页。
 ${exports.join('\n')}
 # 代理：从登录 shell 里取（最多等 5 秒），只认这几个变量
 while IFS= read -r line; do
@@ -46,7 +45,7 @@ while IFS= read -r line; do
     http_proxy=*|https_proxy=*|all_proxy=*|no_proxy=*|HTTP_PROXY=*|HTTPS_PROXY=*|ALL_PROXY=*|NO_PROXY=*) export "$line" ;;
   esac
 done < <(/usr/bin/perl -e 'alarm 5; exec @ARGV' "\${SHELL:-/bin/zsh}" -lic 'echo __WENCHORD_ENV__; env' 2>/dev/null </dev/null | /usr/bin/sed -n '/^__WENCHORD_ENV__$/,$p')
-out=$(${q(process.execPath)} ${q(path.join(REPO, 'serve.mjs'))} 2>&1) && exit 0
+out=$(${q(process.execPath)} ${q(APP_ROOT)} 2>&1) && exit 0
 /usr/bin/osascript - "$out" <<'EOF'
 on run argv
   display alert "${NAME} 没能打开" message (item 1 of argv) as critical
@@ -76,7 +75,7 @@ fs.mkdirSync(path.join(contents, 'MacOS'), { recursive: true });
 fs.mkdirSync(path.join(contents, 'Resources'), { recursive: true });
 fs.writeFileSync(path.join(contents, 'Info.plist'), plist);
 fs.writeFileSync(path.join(contents, 'MacOS', 'launcher'), launcher, { mode: 0o755 });
-fs.copyFileSync(path.join(HERE, 'icon.icns'), path.join(contents, 'Resources', 'icon.icns'));
+fs.copyFileSync(sourceFile('assets', 'icon.icns'), path.join(contents, 'Resources', 'icon.icns'));
 // 让访达、程序坞马上认出新图标
 try {
   execFileSync('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister', ['-f', app]);

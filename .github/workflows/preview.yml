@@ -1,12 +1,12 @@
-name: WenChord v0.4.5 preview
+name: WenChord v0.4.6 preview
 on:
   push:
     branches: [main]
-    paths: ['docs/releases/v0.4.5.md']
+    paths: ['docs/releases/v0.4.6.md']
   workflow_dispatch:
 
 permissions: {}
-concurrency: wenchord-preview-0.4.5
+concurrency: wenchord-preview-0.4.6
 
 jobs:
   preview:
@@ -16,8 +16,8 @@ jobs:
     permissions:
       contents: write
     env:
-      TAG: v0.4.5
-      DIST: local/releases/v0.4.5/share
+      TAG: v0.4.6
+      DIST: local/releases/v0.4.6/share
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends binutils gcc libllvm18 desktop-file-utils dpkg-dev
+          sudo apt-get install -y --no-install-recommends binutils gcc libllvm18 desktop-file-utils dpkg-dev fonts-noto-cjk
           node_archive=node-v22.23.2-linux-x64.tar.xz
           cd "$RUNNER_TEMP"
           curl -fsSL --retry 3 -o "$node_archive" "https://nodejs.org/dist/v22.23.2/$node_archive"
@@ -41,6 +41,34 @@ jobs:
           python3 -B packaging/release.py --runtime "$RUNNER_TEMP/node-v22.23.2-linux-x64.tar.xz"
           python3 -B packaging/verify.py "$DIST"
           (cd "$DIST" && sha256sum -c SHA256SUMS)
+      - name: 检查本机服务和六种屏幕尺寸
+        run: |
+          set -euo pipefail
+          export WENCHORD_HOME="$RUNNER_TEMP/lessons" WENCHORD_PORT=4197
+          mkdir -p "$WENCHORD_HOME/sample/data/qa"
+          echo '{"slug":"sample","title":"梯度下降","learner":"初学者","scope":"学习率","brief":"从一个例子出发。","sources":[]}' > "$WENCHORD_HOME/sample/topic.json"
+          node . run &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          url="http://127.0.0.1:$WENCHORD_PORT"
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$url/__vl" | jq -e --argjson pid "$pid" --arg tag "$TAG" '.app == "wenchord" and .pid == $pid and ("v" + .version) == $tag'
+          for route in / /sample/ /_demo/ /_me/ /_vendor/katex/katex.min.css; do
+            curl -fsS "$url$route" -o /dev/null
+          done
+          node . stop
+          wait "$pid"
+          trap - EXIT
+          node scripts/check-project.mjs "$WENCHORD_HOME/sample"
+      - name: 验证 README 的播放页、短片和在线示例课
+        run: |
+          set -euo pipefail
+          site=https://zhaoyufei122.github.io/WenChord
+          curl -fsSL --retry 3 "$site/" -o "$RUNNER_TEMP/player.html"
+          grep -q 'id="chapters"' "$RUNNER_TEMP/player.html"
+          curl -fsSL --retry 3 "$site/wenchord.mp4" -o "$RUNNER_TEMP/movie.mp4"
+          cmp docs/media/wenchord.mp4 "$RUNNER_TEMP/movie.mp4"
+          curl -fsSL --retry 3 "$site/demo/gradient.html" -o "$RUNNER_TEMP/lesson.html"
+          grep -q '梯度下降' "$RUNNER_TEMP/lesson.html"
       - name: 发布预览版并回读校验
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +77,7 @@ jobs:
           set -euo pipefail
           gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
             --title "问弦 WenChord $TAG · 预览版" --notes-file "docs/releases/$TAG.md" \
-            "$DIST/WenChord-0.4.5-Windows-x64.exe" "$DIST/WenChord-0.4.5-Linux-amd64.deb" "$DIST/SHA256SUMS"
+            "$DIST/WenChord-0.4.6-Windows-x64.exe" "$DIST/WenChord-0.4.6-Linux-amd64.deb" "$DIST/SHA256SUMS"
           test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
           gh release download "$TAG" --dir "$RUNNER_TEMP/published"
           cmp "$DIST/SHA256SUMS" "$RUNNER_TEMP/published/SHA256SUMS"

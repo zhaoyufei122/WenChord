@@ -1,56 +1,12 @@
-// 学习页的生成和检查。服务每次打开一个学习项目，都用这里现场把 topic.json 和回答格式（answer-spec.md）
-// 填进 template.html；改了模板，所有项目下次打开就是新的。build.mjs、check.mjs 也用这里。
+// 从本机项目和问答构建学习目录、续学位置和收藏列表。
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { decorate, DEFAULT_UI } from './ui.mjs';
-import { normalizeSketch, sketchSvg, sketches, sketchPrompt } from './illustration.mjs';
+import { readJson } from '../runtime/resources.mjs';
+import { normalizeSketch, sketches } from '../ui/illustrations.mjs';
 
-export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SLUG = /^[a-z0-9][a-z0-9-]*$/;
-const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const str = (v) => typeof v === 'string' && v.trim();
 const arr = (v) => (Array.isArray(v) ? v : []);
-
-// 嵌进 <script> 里的 JSON：转义 <，避免内容里的 </script> 提前结束脚本
-export const embed = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-export const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-
-export function answerSpec(files) {
-  return fs.readFileSync(path.join(HERE, 'answer-spec.md'), 'utf8')
-    .replace(/<!--files-->([\s\S]*?)<!--\/files-->/g, (_, rules) => files ? rules : '');
-}
-
-// 学习页：模板 + 这个项目的 topic.json + 回答格式
-// topic：服务传进来的项目（「学习者是谁」换成了现在的「关于我」）；不传就读 topic.json
-export function renderTopic(dir, topic = readJson(path.join(dir, 'topic.json')), ui = DEFAULT_UI) {
-  if (!topic) return null;
-  const spec = answerSpec(ui.files);
-  const template = fs.readFileSync(path.join(HERE, 'template.html'), 'utf8');
-  return '<!DOCTYPE html>\n<html lang="zh-CN">\n' + decorate(template, 'topic', ui)
-    .replace('/*sketch-validator*/', () => normalizeSketch.toString())
-    .replace('__SKETCH_SPEC__', () => embed(sketchPrompt))
-    .replace('__TITLE__', () => escapeHtml((topic.title ? topic.title + ' · ' : '') + '问弦 WenChord'))
-    .replace('__TOPIC_JSON__', () => embed(topic))
-    .replace('__SPEC_JSON__', () => embed(spec)) + '\n</html>\n';
-}
-
-export function renderHome(data, ui = DEFAULT_UI) {
-  return decorate(fs.readFileSync(path.join(HERE, 'home.html'), 'utf8'), 'home', ui)
-    .replace('/*sketch-renderer*/', () => [normalizeSketch.toString(),sketchSvg.toString()].join('\n'))
-    .replace('__SKETCHES__', () => embed(sketches))
-    .replace('__HOME_JSON__', () => embed(data));
-}
-export function renderMe(data, ui = DEFAULT_UI) {
-  return decorate(fs.readFileSync(path.join(HERE, 'me.html'), 'utf8'), 'me', ui)
-    .replace('__ME_JSON__', () => embed(data));
-}
-
-// 页面代码最后改动的时间：模板或回答格式改了，开着的页面就刷新
-export function codeRev() {
-  const m = (f) => { try { return fs.statSync(path.join(HERE, f)).mtimeMs; } catch { return 0; } };
-  return Math.max(m('template.html'), m('answer-spec.md'), m('home.html'), m('me.html'), m('ui.css'), m('connections.html'), m('layout.html'));
-}
 
 // 首页用：每个学习项目的标题、问了几个问题、最后问的是什么、什么时候
 const topicDirs = (root) => { try { return fs.readdirSync(root).filter((d) => SLUG.test(d) && fs.existsSync(path.join(root, d, 'topic.json'))); } catch { return []; } };

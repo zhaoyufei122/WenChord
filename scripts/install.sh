@@ -4,7 +4,7 @@
 set -euo pipefail
 main() {
   local SRC DIR DATA
-  SRC="${WENCHORD_SOURCE:-${VIBE_LEARNING_SOURCE:-$(dirname "${BASH_SOURCE[0]}")}}"
+  SRC="${WENCHORD_SOURCE:-${VIBE_LEARNING_SOURCE:-$(dirname "${BASH_SOURCE[0]}")/..}}"
   DIR="${WENCHORD_DIR:-${VIBE_LEARNING_DIR:-$HOME/.claude/skills/wenchord}}"
   DATA="${WENCHORD_HOME:-${VIBE_LEARNING_HOME:-${VISUAL_LEARNING_HOME:-}}}"
   if [ -z "$DATA" ]; then
@@ -31,8 +31,8 @@ main() {
   fi
   step "安装问弦 WenChord"
   SRC="$(cd "$SRC" && pwd -P)"
-  [ -f "$SRC/identity.mjs" ] && [ -f "$SRC/LICENSE" ] && [ -f "$SRC/serve.mjs" ] || fail "请选择包含问弦完整代码的文件夹。"
-  if [ -e "$DIR" ] && [ ! -f "$DIR/identity.mjs" ] && [ -n "$(ls -A "$DIR")" ]; then
+  [ -f "$SRC/src/runtime/environment.mjs" ] && [ -f "$SRC/LICENSE" ] && [ -f "$SRC/src/wenchord.mjs" ] || fail "请选择包含问弦完整代码的文件夹。"
+  if [ -e "$DIR" ] && [ ! -f "$DIR/src/runtime/environment.mjs" ] && [ ! -f "$DIR/identity.mjs" ] && [ -n "$(ls -A "$DIR")" ]; then
     fail "$DIR 里有其他文件，已保留原样。请用 WENCHORD_DIR 指定空目录。"
   fi
   mkdir -p "$DIR"
@@ -40,8 +40,10 @@ main() {
   if [ "$SRC" != "$DIR" ]; then
     case "$DIR/" in "$SRC/"*) fail "安装目录不能放在源代码目录里面。" ;; esac
     # 只安装运行所需文件，避免打包本地笔记、预览目录与 Git 记录。
-    (cd "$SRC" && tar -cf - ./*.mjs ./*.html ./*.md ./*.css package.json install.sh LICENSE mac linux desktop vendor docs/*.md test) | (cd "$DIR" && tar -xf -)
+    (cd "$SRC" && tar -cf - src scripts vendor package.json LICENSE README.md AGENTS.md CLAUDE.md docs/*.md test) | (cd "$DIR" && tar -xf -)
   fi
+  # 源码中独立收纳客户端集成，安装后仍在技能根目录提供入口。
+  cp "$DIR/scripts/claude/SKILL.md" "$DIR/SKILL.md"
   echo "  程序位置 $DIR"
 
   # ---------- 3. Node ----------
@@ -81,7 +83,7 @@ main() {
 
   # ---------- 4. 图标、快捷方式、打开 ----------
   step "做图标，打开首页"
-  "$NODE" "$DIR/setup.mjs"
+  "$NODE" "$DIR/scripts/shortcuts.mjs"
 }
 
 main "$@"

@@ -17,7 +17,7 @@
 | `_deleted/<日期时间>-<slug>/` | 服务 | 首页上删掉的项目，整个挪到这里，首页不再列。挪回数据目录、去掉前面的日期时间就找回来了。下划线开头，不算项目 |
 | `_deleted/<slug>-备注/qa/<id>.json` | 服务 | 学习页上删掉的备注（连同挂在它下面的备注），每个问答挪到这里。挪回 `<slug>/data/qa/` 就找回来了 |
 
-学习页不再生成 `index.html`：服务每次打开都用 `template.html` 现场生成。以前留下的 `index.html`、`meta.json` 没用了，留着不影响。
+学习页不再生成 `index.html`：服务每次打开都用 `src/ui/lesson.html` 现场生成。以前留下的 `index.html`、`meta.json` 没用了，留着不影响。
 
 学习者的问答和资料，不改不删，除非学习者要求。改数据前先看清每个文件是谁写的，学习者可能刚在页面上问过。
 
@@ -55,7 +55,7 @@ Windows 可将 `program` 填为本机解释器的绝对路径，如 `C:\\Tools\\
 
 「AI 整理目录」通过 `POST /api/me/tree` 指定连接和可选要求，返回临时凭据及每个知识点的原路径和建议路径。`POST /api/me/tree-apply` 接受凭据和勾选的知识点 ID。只能写入预览过的目录，任何选中项已被移动或固定时都取消这批写入。撤销使用同一接口和返回的撤销凭据。每份建议和撤销记录仅存于本机服务内存，最长 30 分钟，最多保留 12 份。重启会清除未用的凭据。
 
-启用自动整理后，每存下一个问答，服务等学习者停下来 3 分钟，让所选 AI 照 `progress-spec.md` 把还没整理过的问答整理进来，一批最多 30 个。档案页（`/_me/`）上能写「关于我」、看和改程度、点「现在整理」。每次提问，服务把档案里和这个项目、这个问题有关的知识点放在提示词最前面（`progress.mjs` 的 `learnerBlock`）。
+启用自动整理后，每存下一个问答，服务等学习者停下来 3 分钟，让所选 AI 照 `src/ai/prompts/review.md` 把还没整理过的问答整理进来，一批最多 30 个。档案页（`/_me/`）上能写「关于我」、看和改程度、点「现在整理」。每次提问，服务把档案里和这个项目、这个问题有关的知识点放在提示词最前面（`src/learning/mastery.mjs` 的 `learnerBlock`）。
 
 ```jsonc
 {
@@ -122,7 +122,7 @@ Windows 可将 `program` 填为本机解释器的绝对路径，如 `C:\\Tools\\
 
 `sources` 里有敏感文件（密钥、密码）时，在 `note` 里写明「只看结构，不写出来」。
 
-学习者自己给的文件夹（学习页顶栏「资料」里加的、首页选的、问题里写到的路径）带 `"mine": true`。加进来时先是 `"scanning": true`，服务让 AI 照 `source-spec.md` 看一遍，写好 `note`（一句话）和 `map`（项目地图）后去掉 `scanning`。开题的 AI 找的资料接在后面，不会挤掉他给的。最多 8 项。
+学习者自己给的文件夹（学习页顶栏「资料」里加的、首页选的、问题里写到的路径）带 `"mine": true`。加进来时先是 `"scanning": true`，服务让 AI 照 `src/ai/prompts/materials.md` 看一遍，写好 `note`（一句话）和 `map`（项目地图）后去掉 `scanning`。开题的 AI 找的资料接在后面，不会挤掉他给的。最多 8 项。
 
 ```jsonc
 { "path": "/home/me/Desktop/my-robot", "note": "一句话：这是什么项目", "mine": true, "map": "项目地图：目录、入口、关键模块……" }
@@ -146,7 +146,7 @@ Windows 可将 `program` 填为本机解释器的绝对路径，如 `C:\\Tools\\
                                        // 学的那几块还有第几块、视频里从几秒到几秒、这一块老师原话的文件。笔记不算学习者问的问题
   "near": "<笔记的问答 id>",            // 只在课程项目开头那一页上学习者问的问题上：问的时候正在看笔记的哪一块，回答就接在那一块后面
   "color": "red",                      // 可选，只在带 anchor 或 retell 的那个问答上：学习者给这一页（这条备注）标的颜色，red、pink、coral、orange、brown、sand、lime、green、mint、teal、cyan、sky、indigo、violet、purple、magenta、gray、slate 之一
-  "blocks": [                          // 回答本身：text、view、saved，格式见 answer-spec.md。课程的笔记里还有 img、fold 和一步一张图的 steps，见下面
+  "blocks": [                          // 回答本身：text、view、saved，格式见 src/ai/prompts/lesson.md。课程的笔记里还有 img、fold 和一步一张图的 steps，见下面
     { "t": "text", "md": "……" },
     { "t": "view", "kind": "flow", "…": "…" }
   ],
@@ -162,7 +162,7 @@ Windows 可将 `program` 填为本机解释器的绝对路径，如 `C:\\Tools\\
 }
 ```
 
-页面自己画的两种图（格式和例子见 `answer-spec.md`）：
+页面自己画的两种图（格式和例子见 `src/ai/prompts/lesson.md`）：
 
 - `{"t":"view","kind":"calc","title":"……","alt":"……","given":[{"sym":"w","value":"0","means":"……"}],"lines":[{"tex":"LaTeX 算式","say":"这一行在做什么","key":true}]}`：多行推导。从第一行开始，点「下一步」继续。进度条能直接跳到任一行，当前位置只在页面内存中保存。
 - `{"t":"view","kind":"plot","title":"……","alt":"……","x":{"label":"……","min":-1,"max":5},"y":{"label":"……"},"params":[{"name":"w0","label":"……","min":-1,"max":5,"step":0.1,"value":0}],"curves":[{"f":"(x-2)^2+1","label":"……"}],"points":[{"x":"w0","label":"……"}],"tangents":[{"at":"w0","label":"……"}],"arrows":[],"areas":[],"vlines":[],"hlines":[],"readouts":[{"label":"……","f":"……"}],"note":"……"}`：函数图，算式由页面解析，`params` 是能拖的量。

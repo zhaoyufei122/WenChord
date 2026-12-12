@@ -26,6 +26,7 @@ def unpack_exe(exe, dest, expected):
         name,size,rva,_,ptr=struct.unpack_from('<8sIIII',binary,first+i*40)
         sections[name.rstrip(b'\0')]=(base+rva,binary[ptr:ptr+size])
     assert b'.rsrc' in sections and bytes.fromhex(WINDOWS_HASH) in binary
+    assert '" "."'.encode('utf-16le') in binary
     ro,strings=sections[b'.rdata']
     _,table=sections[b'.data']
     blob=b''.join(expected[k] for k in sorted(expected))
@@ -64,7 +65,8 @@ def verify(out):
         node=app/'node'
         subprocess.run([node,'--version'],check=True)
         subprocess.run(['desktop-file-validate',dest/'usr/share/applications/wenchord.desktop'],check=True)
-        assert (dest/'usr/share/icons/hicolor/256x256/apps/wenchord.png').read_bytes()==(app/'desktop/icon.png').read_bytes()
+        assert (dest/'usr/share/icons/hicolor/256x256/apps/wenchord.png').read_bytes()==(app/'src/desktop/icon.png').read_bytes()
+        assert 'exec /opt/wenchord/node /opt/wenchord "$@"' in (dest/'usr/bin/wenchord').read_text()
         assert 'StartupWMClass=wenchord' in (dest/'usr/share/applications/wenchord.desktop').read_text().splitlines()
         subprocess.run(['sh','-n',dest/'usr/bin/wenchord'],check=True)
         os.chdir(app)
@@ -76,10 +78,12 @@ def verify(out):
         for folder in [app,win]:
             installed={f.relative_to(folder).as_posix():f.read_bytes() for f in folder.rglob('*') if f.is_file() and f!=node}
             if folder==app:
-                for name in ('desktop/main.cjs','desktop/preload.cjs','desktop/package.json','desktop/icon.png'):
+                for name in ('src/desktop/main.cjs','src/desktop/preload.cjs','src/desktop/package.json','src/desktop/icon.png'):
                     assert installed.pop(name)==(REPO/name).read_bytes()
             assert data==installed
-            env={**os.environ,'WC_TEST_APP':str(folder)}
+            # 用独立的工作目录启动发行目录，避免错误地从源码树读取入口或资源。
+            env={**os.environ,'WC_TEST_APP':str(folder),'WENCHORD_HOME':str(dest/'empty')}
+            assert subprocess.check_output([node,folder,'--version'],cwd=dest,env=env,text=True).strip()==VERSION
             subprocess.run([node,REPO/'test/connections.test.mjs'],env=env,check=True,cwd=folder)
     print('两端共用文件一致，Linux 窗口文件与源码一致。Windows 还需要真机验证首次启动。')
 

@@ -10,14 +10,15 @@
 | `v0.4.3` | 上次学习领域的装饰插画、分组资料和 Linux 桌面启动修复 |
 | `v0.4.4` | 可调整的三栏布局、按学习主题生成线稿、Linux 应用菜单与窗口图标 |
 | `v0.4.5` | 阅读与追问分开，只有主动点选才带入步骤或图表读数 |
+| `v0.4.6` | 统一源码入口、按功能组织程序、独立放映页和在线示例课 |
 
-## v0.4.5 预览版
+## v0.4.6 预览版
 
-[本版说明与已知限制](releases/v0.4.5.md) · [下载与校验文件](https://github.com/zhaoyufei122/WenChord/releases)
+[本版说明与已知限制](releases/v0.4.6.md) · [上一版](releases/v0.4.5.md) · [下载与校验文件](https://github.com/zhaoyufei122/WenChord/releases)
 
 v0.2 到 v0.4.4 是本地迭代记录。公开仓库从 v0.4.5 起提供源码和演示。预览版的安装包单独放在 Releases 里。
 
-[预览版工作流](../.github/workflows/preview.yml)在主仓库的 `main` 分支收到本版发布说明时运行，也可在 Actions 手动触发。工作流从当前提交测试、打包、校验，创建预览版，再重新下载三个附件核对。已有发布不会被覆盖。
+[预览版工作流](../.github/workflows/preview.yml)在主仓库的 `main` 分支收到本版发布说明时运行，也可在 Actions 手动触发。工作流测试当前提交、打包、验证本机服务和六种尺寸的页面，创建预览版，再重新下载三个附件核对。已有发布不会被覆盖。
 
 ## 试用时重点看什么
 
@@ -40,9 +41,9 @@ v0.2 到 v0.4.4 是本地迭代记录。公开仓库从 v0.4.5 起提供源码�
 在仓库根目录运行。命令创建另一个工作目录，保留当前目录和当前分支。先用 `git tag` 确认需要的版本在当前仓库里。
 
 ```sh
-git worktree add -b explore-0.4.5 ../WenChord-from-0.4.5 v0.4.5
-cd ../WenChord-from-0.4.5
-WENCHORD_HOME="$PWD/local/test-data" WENCHORD_PORT=4190 node serve.mjs
+git worktree add -b explore-0.4.6 ../WenChord-from-0.4.6 v0.4.6
+cd ../WenChord-from-0.4.6
+WENCHORD_HOME="$PWD/local/test-data" WENCHORD_PORT=4190 node .
 ```
 
 应用数据独立于 Git。旧版本试验请使用独立的数据目录和端口，避免两个服务同时写同一批学习记录。
@@ -85,7 +86,7 @@ Linux 包带有 `desktop/` 下的窗口代码，Electron 运行环境单独安�
 标签创建后按版本保存源码和 Git 历史。可以在新目录从 bundle 恢复仓库。源码 ZIP 不含历史，适合只查看当时的文件。
 
 ```sh
-version=v0.4.5
+version=v0.4.6
 dir="local/releases/$version"
 mkdir -p "$dir"
 git archive --format=zip --prefix="WenChord-$version/" -o "$dir/WenChord-$version-Source.zip" "$version"

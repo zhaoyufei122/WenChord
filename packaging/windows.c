@@ -195,9 +195,9 @@ void entry(void) {
     install();
     ensureRuntime();
     join(command,L"\"",node);
-    join(command,command,L"\" \"serve.mjs\"");
+    join(command,command,L"\" \".\"");
     startup.cb=sizeof(startup);
-    // 在独立工作目录启动本机服务。浏览器和端口复用由 serve.mjs 负责。
+    // 在独立工作目录启动本机服务。浏览器和端口复用由问弦入口负责。
     if (!CreateProcessW(node,command,0,0,0,0x08000000,0,app,&startup,&process))
         error(L"无法启动运行环境，请确认使用 64 位 Windows 10 或 11。");
     CloseHandle(process.thread);

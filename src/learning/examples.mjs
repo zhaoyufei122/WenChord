@@ -2,8 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { HERE, embed, resumePoints, topicIllustration, renderHome, renderMe, renderTopic } from './render.mjs';
-import { learningLog, LEVELS } from './progress.mjs';
+import { APP_ROOT } from '../runtime/resources.mjs';
+import { resumePoints, topicIllustration } from './library.mjs';
+import { embed, renderHome, renderMe, renderTopic } from '../ui/pages.mjs';
+import { learningLog, LEVELS } from './mastery.mjs';
 
 const examples = [
   {
@@ -175,7 +177,7 @@ export function demoPage() {
     .replace('</style>','.cdel{display:none!important}</style>');
 }
 
-export function buildPreview(dir = path.join(HERE, 'local', 'preview')) {
+export function buildPreview(dir = path.join(APP_ROOT, 'local', 'preview')) {
   fs.mkdirSync(dir, {recursive:true});
   const ui = { preview:true, label:'离线示例', files:false };
   function write(name, html) {
@@ -210,8 +212,8 @@ export function buildPreview(dir = path.join(HERE, 'local', 'preview')) {
     id:c.id,from:c.path,to:['机器学习','注意力机制',c.id==='vectors'?'相似度':'权重归一化'],
   }));
   write('me',renderMe({concepts,demoMoves,log:learningLog('',list),digest:{},levels:LEVELS,learner:'',summary:'你能用曲线解释变化，也在练习把公式里的每一个量换成具体的数。下一次可以试试，改变一个条件后，先预测结果再计算。',style:'先看小例子和直观图，再动手推导。'}, ui));
-  fs.cpSync(path.join(HERE,'vendor'), path.join(dir,'vendor'),{recursive:true});
-  fs.copyFileSync(path.join(HERE,'LICENSE'),path.join(dir,'LICENSE'));
+  fs.cpSync(path.join(APP_ROOT,'vendor'), path.join(dir,'vendor'),{recursive:true});
+  fs.copyFileSync(path.join(APP_ROOT,'LICENSE'),path.join(dir,'LICENSE'));
   return path.join(dir,'index.html');
 }
 
