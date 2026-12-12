@@ -4,15 +4,15 @@
 
 ## 安装与退出
 
-- **Windows 10 / 11 x64** 只需要一个 `WenChord-0.4.6-Windows-x64.exe`。双击，确认首次联网下载运行环境。程序从 [Node.js 官网](https://nodejs.org/en/blog/release/v22.23.2) 获取 Windows x64 版 Node.js，校验 SHA-256 后保存在 `%LOCALAPPDATA%\WenChord`，以后重复使用。内测包未签名，尚待 Windows 真机验证。
-- **Ubuntu / Debian x64** 打开 `WenChord-0.4.6-Linux-amd64.deb` 安装，从应用菜单启动「问弦 WenChord」。包内带运行环境。
+- **Windows 10 / 11 x64** 只需要一个 `WenChord-0.4.7-Windows-x64.exe`。双击，确认首次联网下载运行环境。程序从 [Node.js 官网](https://nodejs.org/en/blog/release/v22.23.2) 获取 Windows x64 版 Node.js，校验 SHA-256 后保存在 `%LOCALAPPDATA%\WenChord`，以后重复使用。内测包未签名，尚待 Windows 真机验证。
+- **Ubuntu / Debian x64** 打开 `WenChord-0.4.7-Linux-amd64.deb` 安装，从应用菜单启动「问弦 WenChord」。包内带运行环境。
 - **已有源码** 在项目目录运行 `node .`。需要 Node.js 18 或更新版本。
 
 程序在本机运行。Windows 和 Linux 都能通过已安装的 Edge、Chrome 或 Chromium 打开独立窗口，无法启动时使用默认浏览器。设置环境变量 `WENCHORD_BROWSER=1` 可直接使用默认浏览器。首次打开可以选自己的 AI，也可以点「先试一节示例课」。关掉窗口后本机服务仍在。要结束会话，在右上角的 AI 菜单点「退出问弦」。
 
 ### Linux 窗口
 
-v0.4.6 的 Linux 桌面窗口把窗口按钮并入原有顶栏，拖动空白处可以移动。用 Alt 和左右方向键后退或前进。安装包自带 Node.js，另有可选的 Electron 桌面模式。系统安装了 `/usr/bin/electron`，或通过 `WENCHORD_ELECTRON` 指定可执行文件的绝对路径时，启动器会优先尝试它。未配置或启动失败会改用浏览器。设置 `WENCHORD_WINDOW=chrome` 可直接用浏览器窗口。两种窗口共用学习记录。
+v0.4.7 的 Linux 桌面窗口把窗口按钮并入原有顶栏，拖动空白处可以移动。用 Alt 和左右方向键后退或前进。安装包自带 Node.js，另有可选的 Electron 桌面模式。系统安装了 `/usr/bin/electron`，或通过 `WENCHORD_ELECTRON` 指定可执行文件的绝对路径时，启动器会优先尝试它。未配置或启动失败会改用浏览器。设置 `WENCHORD_WINDOW=chrome` 可直接用浏览器窗口。两种窗口共用学习记录。
 
 ### 首页右侧的图
 
@@ -111,6 +111,8 @@ WENCHORD_HOME="$HOME/.wenchord-try" WENCHORD_PORT=4187 node .
 - **本机脚本** 可在 [settings.json](data-format.md#settingsjson) 登记可信程序。它从标准输入接收文字，向标准输出写回答，自行管理登录。
 
 界面只在数据目录的 `connections.json` 里记住连接名称、地址和模型。密钥保存在服务内存里，退出服务后需要重新输入。请勿将密钥填入地址、备注名或模型 ID。
+
+如果终端里的 Claude Code 能用，桌面打开的问弦却连不上，请点 Claude Code 右侧的「…」再点「测试连接」。问弦优先沿用启动时的 HTTP 或 HTTPS 代理。没有这些变量时，会尝试读取 Windows 当前用户或 Linux GNOME 桌面的手动代理。代理只传给当次 Claude Code 进程。系统代理自动配置脚本（PAC）和仅有 SOCKS 的设置暂不支持。只在终端内设置了代理的用户，可以先在 AI 菜单点「退出问弦」，再从该终端启动。仅关闭窗口会保留原来的后台进程。
 
 ### 从文件配置接口（可选）
 

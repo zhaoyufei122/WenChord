@@ -169,7 +169,11 @@
       const data=await r.json();
       if (!r.ok) throw new Error(data.message||'连接设置无效，请检查输入。');
       if(test) {
-        const errors={session_expired:'请先登录客户端或检查密钥。',network:'请检查服务地址和网络。',rate_limited:'已达到服务限额。',cancelled:'测试超时，请稍后重试。'};
+        const network=selected.kind!=='claude'?'请检查服务地址和网络。':
+          data.proxySource==='system'?'Claude Code 已使用系统代理，仍未连通。请检查代理是否正在运行。':
+          data.proxySource==='environment'?'Claude Code 未能连通。请检查启动问弦时使用的代理。':
+          'Claude Code 未能连通。若终端里能用，请退出问弦，再从该终端启动。';
+        const errors={session_expired:'请先登录客户端或检查密钥。',network,rate_limited:'已达到服务限额。',cancelled:'测试超时，请稍后重试。'};
         message(data.ok?'连接成功，可以开始学习。':errors[data.error]||'请检查登录状态、模型名和服务地址。',data.ok?'ok':'error');
         return;
       }

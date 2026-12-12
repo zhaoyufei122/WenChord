@@ -1,6 +1,6 @@
 {
   "name": "wenchord",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "问弦 WenChord，一款基于费曼学习法与大语言模型（LLM）的交互式学习软件。",
   "type": "module",
   "private": true,

@@ -6,6 +6,7 @@ import os from 'node:os';
 import readline from 'node:readline';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { configureClaudeProxy } from '../ai/claude-proxy.mjs';
 import { createConnections, startTextClient } from '../ai/providers.mjs';
 import { startCompatible } from '../ai/chat-completions.mjs';
 import { createTreePlanner } from '../learning/knowledge-tree.mjs';
@@ -229,7 +230,7 @@ async function connectionApi(req,res) {
       res.on('close',run.kill);
       const result=await run.done;
       clearTimeout(timeout);
-      return json(res,200,{ok:!result.error,error:result.error});
+      return json(res,200,{ok:!result.error,error:result.error,proxySource:result.proxySource});
     }
     const ui=connections.change(body);
     clearTimeout(DIGEST.timer);
@@ -776,11 +777,21 @@ function startAgent({config,...opts}) {
   if (config.kind === 'claude') return startClaude({...opts,cli:config.cli});
   return startTextClient(config,{...opts,system:SYSTEM},errorCode);
 }
-function startClaude({ cli, prompt, images = [], cwd, tools, model = CLAUDE_MODEL, effort = CLAUDE_EFFORT, onDelta = () => {}, onStatus = () => {} }) {
+function startClaude(opts) {
   const env = { ...process.env };
   for (const k of SESSION_ENV) delete env[k];
   delete env.WENCHORD_API_KEY;
   delete env.VIBE_LEARNING_API_KEY;
+  let run, cancelled = false;
+  const done = configureClaudeProxy(env).then(async proxySource => {
+    if (cancelled) return { error:'cancelled', text:'' };
+    try { run = launchClaude(opts, env); }
+    catch { return { error:'upstream_error', text:'', proxySource }; }
+    return { ...await run.done, proxySource };
+  });
+  return { done, kill() { cancelled = true; run?.kill(); } };
+}
+function launchClaude({ cli, prompt, images = [], cwd, tools, model = CLAUDE_MODEL, effort = CLAUDE_EFFORT, onDelta = () => {}, onStatus = () => {} }, env) {
   const t = CLAUDE_TOOLS[tools];
   const wide = t && settings().readAnywhere === true;
   const allow = wide ? [READ_ANYWHERE, t && t[1]].filter(Boolean).join(',') : t && t[1];

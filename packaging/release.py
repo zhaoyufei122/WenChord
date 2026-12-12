@@ -27,7 +27,7 @@ RUNTIME = Path.home()/'.nvm/.cache/bin'/TAR/(TAR+'.tar.xz')
 FILES = """LICENSE package.json src/wenchord.mjs src/assets/mark.svg
   src/runtime/environment.mjs src/runtime/resources.mjs src/runtime/server.mjs src/runtime/window.mjs
   src/learning/examples.mjs src/learning/knowledge-tree.mjs src/learning/library.mjs src/learning/mastery.mjs
-  src/ai/providers.mjs src/ai/chat-completions.mjs
+  src/ai/providers.mjs src/ai/chat-completions.mjs src/ai/claude-proxy.mjs
   src/ai/prompts/lesson.md src/ai/prompts/plan.md src/ai/prompts/review.md
   src/ai/prompts/organize.md src/ai/prompts/materials.md
   src/ui/pages.mjs src/ui/shell.mjs src/ui/illustrations.mjs src/ui/theme.css

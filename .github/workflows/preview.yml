@@ -1,23 +1,24 @@
-name: WenChord v0.4.6 preview
+name: WenChord v0.4.7 preview
 on:
   push:
     branches: [main]
-    paths: ['docs/releases/v0.4.6.md']
+    paths: ['docs/releases/v0.4.7.md']
   workflow_dispatch:
 
 permissions: {}
-concurrency: wenchord-preview-0.4.6
+concurrency: wenchord-preview-0.4.7
+
+env:
+  TAG: v0.4.7
+  DIST: local/releases/v0.4.7/share
 
 jobs:
-  preview:
+  build:
     if: github.repository == 'zhaoyufei122/WenChord' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write
-    env:
-      TAG: v0.4.6
-      DIST: local/releases/v0.4.6/share
+      contents: read
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
@@ -26,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends binutils gcc libllvm18 desktop-file-utils dpkg-dev fonts-noto-cjk
+          sudo apt-get install -y --no-install-recommends binutils gcc libllvm18 desktop-file-utils dpkg-dev fonts-noto-cjk libglib2.0-bin gsettings-desktop-schemas
           node_archive=node-v22.23.2-linux-x64.tar.xz
           cd "$RUNNER_TEMP"
           curl -fsSL --retry 3 -o "$node_archive" "https://nodejs.org/dist/v22.23.2/$node_archive"
@@ -69,15 +70,56 @@ jobs:
           cmp docs/media/wenchord.mp4 "$RUNNER_TEMP/movie.mp4"
           curl -fsSL --retry 3 "$site/demo/gradient.html" -o "$RUNNER_TEMP/lesson.html"
           grep -q '梯度下降' "$RUNNER_TEMP/lesson.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wenchord-preview
+          path: ${{ env.DIST }}/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wenchord-preview
+          path: ${{ env.DIST }}
+      - name: 在 Windows 运行代理测试
+        run: node --test --test-name-pattern=Windows test/connections.test.mjs
+      - name: 启动本次构建的 EXE 并测试模拟 Claude 客户端
+        run: python -B -X utf8 packaging/check-windows.py "$env:DIST"
+
+  preview:
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wenchord-preview
+          path: ${{ env.DIST }}
       - name: 发布预览版并回读校验
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          (cd "$DIST" && sha256sum -c SHA256SUMS)
           gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
             --title "问弦 WenChord $TAG · 预览版" --notes-file "docs/releases/$TAG.md" \
-            "$DIST/WenChord-0.4.6-Windows-x64.exe" "$DIST/WenChord-0.4.6-Linux-amd64.deb" "$DIST/SHA256SUMS"
+            "$DIST/WenChord-0.4.7-Windows-x64.exe" "$DIST/WenChord-0.4.7-Linux-amd64.deb" "$DIST/SHA256SUMS"
           test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
           gh release download "$TAG" --dir "$RUNNER_TEMP/published"
           cmp "$DIST/SHA256SUMS" "$RUNNER_TEMP/published/SHA256SUMS"
