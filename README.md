@@ -31,14 +31,16 @@
 
 ## 安装
 
-[**v0.4.6 预览版**](https://github.com/zhaoyufei122/WenChord/releases/tag/v0.4.6) · [SHA256 校验文件](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.6/SHA256SUMS) · [从源码运行](#从源码运行)
+[**v0.4.7 预览版**](https://github.com/zhaoyufei122/WenChord/releases/tag/v0.4.7) · [SHA256 校验文件](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.7/SHA256SUMS) · [从源码运行](#从源码运行)
 
 | 系统 | 安装包 | 第一次打开 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [下载 Windows 版 · EXE](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.6/WenChord-0.4.6-Windows-x64.exe) | 双击运行，首次联网下载并校验 Node.js，以后复用缓存。 |
-| Ubuntu / Debian x64 | [下载 Linux 版 · DEB](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.6/WenChord-0.4.6-Linux-amd64.deb) | 双击安装，从应用菜单打开问弦。包内已带 Node.js。 |
+| Windows 10 / 11 x64 | [下载 Windows 版 · EXE](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.7/WenChord-0.4.7-Windows-x64.exe) | 双击运行，首次联网下载并校验 Node.js，以后复用缓存。 |
+| Ubuntu / Debian x64 | [下载 Linux 版 · DEB](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.7/WenChord-0.4.7-Linux-amd64.deb) | 双击安装，从应用菜单打开问弦。包内已带 Node.js。 |
 
-首次打开可以点 **先试一节示例课**，不用注册账号，也不用配置密钥。安装包尚未签名，Windows 首次运行仍需真机验证。Linux 的无边框窗口使用可选的 Electron，未安装或启动失败时会回到浏览器。[启动与退出说明](docs/guide.md#安装与退出)
+从 [v0.4.6](https://github.com/zhaoyufei122/WenChord/releases/tag/v0.4.6) 升级时，先在 AI 菜单点「退出问弦」，再运行新版。原来的学习记录会保留。v0.4.7 修复了从桌面启动时 Claude Code 可能连不上网的问题。[查看连接排查方法](docs/guide.md#选择模型)
+
+首次打开可以点 **先试一节示例课**，不用注册账号，也不用配置密钥。安装包尚未签名，Windows 首次下载运行环境和真实账号登录仍需试用反馈。Linux 的无边框窗口使用可选的 Electron，未安装或启动失败时会回到浏览器。[启动与退出说明](docs/guide.md#安装与退出)
 
 ### 从源码运行
 
