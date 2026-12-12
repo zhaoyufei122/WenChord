@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="#安装"><b>下载预览版</b></a>　·　<a href="#先试一节课">免账号示例课</a>　·　<a href="#接入自己的-ai">接入 AI</a>　·　<a href="docs/guide.md">使用指南</a>
+  <a href="#安装"><b>下载问弦</b></a>　·　<a href="#先试一节课">免账号示例课</a>　·　<a href="#接入自己的-ai">接入 AI</a>　·　<a href="docs/guide.md">使用指南</a>
 </p>
 
 你问 ChatGPT，梯度下降是怎么回事。AI 写完了整页推导，你还停在第三行。
@@ -29,12 +29,12 @@
 
 ## 安装
 
-**v0.4.5 预览版** · [查看安装包与校验文件](https://github.com/zhaoyufei122/WenChord/releases) · [从源码运行](#从源码运行)
+[**v0.4.5 预览版**](https://github.com/zhaoyufei122/WenChord/releases/tag/v0.4.5) · [SHA256 校验文件](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.5/SHA256SUMS) · [从源码运行](#从源码运行)
 
 | 系统 | 安装包 | 第一次打开 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | `WenChord-0.4.5-Windows-x64.exe` | 双击后确认下载 Node.js，校验通过后自动缓存。 |
-| Ubuntu / Debian x64 | `WenChord-0.4.5-Linux-amd64.deb` | 双击安装，从应用菜单打开问弦。包内已带 Node.js。 |
+| Windows 10 / 11 x64 | [下载 Windows 版 · EXE](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.5/WenChord-0.4.5-Windows-x64.exe) | 双击运行，首次联网下载并校验 Node.js，以后复用缓存。 |
+| Ubuntu / Debian x64 | [下载 Linux 版 · DEB](https://github.com/zhaoyufei122/WenChord/releases/download/v0.4.5/WenChord-0.4.5-Linux-amd64.deb) | 双击安装，从应用菜单打开问弦。包内已带 Node.js。 |
 
 首次打开可以点 **先试一节示例课**，不用注册账号，也不用配置密钥。安装包尚未签名，Windows 首次运行仍需真机验证。Linux 的无边框窗口使用可选的 Electron，未安装或启动失败时会回到浏览器。[启动与退出说明](docs/guide.md#安装与退出)
 
