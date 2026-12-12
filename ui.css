@@ -1,0 +1,200 @@
+/* 三页共用一套排版和颜色，SVG 中的颜色也随系统主题切换。 */
+:root {
+  color-scheme: light dark;
+  --paper:#f4f8fe; --sheet:#fff; --ink:#162b47; --ink-2:#445c78; --ink-3:#576f8a; --rule:#dae5f4;
+  --accent:#235bc2; --accent-2:#194ca9; --accent-ink:#fff; --accent-soft:#e5efff;
+  --hero:#e3efff; --line-art:#2966ca; --marker:#ffe28a; --marker-ink:#352a00; --sel:#649bfe45;
+  --code-bg:#f0f5fd; --ok:#147354; --ok-soft:#e3f6ed; --warn:#a75811; --warn-soft:#fff2da; --bad:#b73333;
+  --r-contains:var(--accent); --r-isa:#7352bb; --r-needs:#087984; --r-causes:#ae5705;
+  --r-contrast:var(--bad); --r-extends:var(--ok); --r-example:var(--ink-3);
+  --l1:#adbee0; --l2:#6188d1; --l3:var(--accent); --l4:var(--ok);
+  --shadow:0 2px 3px #20396e05,0 6px 24px -12px #203d7b14;
+  --shadow-lg:0 3px 10px #18387a0b,0 18px 40px -16px #0b3d8620;
+  --f-body:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --f-display:var(--f-body);
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:18px; --z:1;
+}
+@supports (zoom:calc(100vw / 1440px)) {
+  :root { --z:clamp(1,100vw / 1440px,1.3); }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#111b2c; --sheet:#1a2940; --ink:#eef5ff; --ink-2:#c7d8ec; --ink-3:#a7bddd; --rule:#344967;
+    --accent:#98c4ff; --accent-2:#bbd9ff; --accent-ink:#102954; --accent-soft:#233f68; --hero:#1e3556; --line-art:#9fcaff;
+    --marker:#edc351; --marker-ink:#271d00; --sel:#93bcff44; --code-bg:#20334d; --bad:#ffa198;
+    --ok:#63d6ae; --ok-soft:#1e3b37; --warn:#f6b475; --warn-soft:#423326;
+    --r-isa:#c4b2ff; --r-needs:#74d6da; --r-causes:#ffc179;
+    --l1:#5d789d; --l2:#82a7dc;
+    --shadow:0 6px 24px -14px #0005; --shadow-lg:0 12px 32px -14px #0009;
+  }
+}
+body {
+  --wc-sky:radial-gradient(ellipse 65% 280px at 2% -36px,#d0e5ff,transparent 88%),
+           radial-gradient(ellipse 56% 280px at 98% -52px,#e9e0ff,transparent 91%),var(--paper);
+  background:var(--wc-sky);
+}
+@media(prefers-color-scheme:dark){
+  body { --wc-sky:radial-gradient(ellipse 60% 270px at 0 0,#1d3a62,transparent),radial-gradient(ellipse 60% 270px at 100% 0,#322949,transparent),var(--paper); }
+}
+button, input, textarea { font-family:inherit; }
+button, a { -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+::selection { background:var(--sel); }
+.vl-nav, body .app > .top { background:transparent; border:0; }
+.vl-nav > div { max-width:1160px; display:flex; align-items:center; margin:auto; padding:0 32px; height:72px; gap:50px; }
+.vl-brand, .vl-nav a { text-decoration:none; color:var(--ink); }
+.vl-brand { display:inline-flex; flex:none; align-items:center; gap:10px; font:730 20px/1.2 var(--f-body); letter-spacing:-.7px; }
+.vl-brand span { letter-spacing:.02em; }
+.vl-brand b { font:650 .95em/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif; letter-spacing:-.05em; margin-left:2px; }
+.vl-mark { width:34px; height:34px; }
+.vl-nav nav { display:flex; align-items:stretch; height:100%; gap:30px; }
+.vl-nav nav a { display:grid; align-items:center; position:relative; font-size:14px; font-weight:550; color:var(--ink-2); }
+.vl-nav nav a[aria-current], .vl-nav nav a:hover { color:var(--accent); }
+.vl-nav nav [aria-current]::after { content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:4px 4px 0 0; background:currentColor; }
+.vl-model { color:var(--ink-2); font-size:12.5px; font-weight:500; margin-left:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:235px; }
+.vl-model::before { content:""; display:inline-block; vertical-align:2px; width:6px; height:6px; border-radius:100%; background:var(--accent); margin-right:8px; }
+.vl-model[data-mode=preview]::before { background:#eba240; }
+.vl-icon { flex:none; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:760px) {
+  .vl-nav > div { height:60px; gap:20px; padding:0 16px; }
+  .vl-brand { font-size:17px; gap:7px; }
+  .vl-mark { width:29px; height:29px; }
+  .vl-nav nav { gap:16px; }
+  .vl-nav nav a { font-size:13px; }
+  .vl-nav .vl-model { max-width:120px; font-size:11px; }
+}
+@media(max-width:570px) {
+  .vl-nav .vl-brand b { display:none; }
+  .vl-nav > div { gap:14px; }
+  .vl-nav nav { flex:none; gap:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+}
+
+/* 连接面板从模型按钮下方展开。首选项与窄窗口使用居中的布局。 */
+button.vl-model { border:1px solid var(--rule); border-radius:20px; padding:7px 12px; cursor:pointer; background:var(--sheet); font:550 13px/1.35 var(--f-body); color:var(--ink-2); transition:color .16s,background .16s,box-shadow .16s; }
+button.vl-model:is(:hover,[data-ready=false],[aria-expanded=true]) { color:var(--accent); background:var(--accent-soft); border-color:transparent; }
+button.vl-model[data-ready=true]::before { background:var(--l4); }
+button.vl-model::after { content:""; display:inline-block; margin:0 2px 3px 10px; width:5px; height:5px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); transition:transform .2s; }
+button.vl-model[aria-expanded=true]::after { transform:translateY(2px) rotate(225deg); }
+#wc-ai { position:fixed; margin:auto; width:min(416px,94vw); max-width:94vw; max-height:92dvh; color:var(--ink); background:var(--sheet); padding:0; font:14px/1.55 var(--f-body); border:1px solid var(--rule); border-radius:23px; box-shadow:0 24px 66px -12px #122b5940,0 3px 10px #142c5610; overflow:auto; overscroll-behavior:contain; }
+#wc-ai[data-anchored=true] { margin:0; inset:var(--wc-y) var(--wc-x) auto auto; max-height:calc(100dvh - var(--wc-y) - 16px); transform-origin:top right; width:384px; }
+#wc-ai::backdrop { background:#10213c36; backdrop-filter:blur(3px); }
+#wc-ai[data-anchored=true]::backdrop { background:#10213c0f; backdrop-filter:none; }
+.wc-surface { padding:18px 14px 12px; }
+#wc-ai button,#wc-ai input { font:inherit; color:inherit; background:none; border:0; border-radius:10px; padding:8px 12px; }
+#wc-ai button { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background .16s,color .16s,transform .13s; }
+#wc-ai button:not(:disabled):active { transform:scale(.975); }
+#wc-ai button:disabled { opacity:.48; cursor:default; }
+#wc-ai button:enabled:hover { background:var(--code-bg); }
+#wc-ai .wc-head,#wc-ai .wc-foot,#wc-ai .wc-actions { display:flex; align-items:center; justify-content:space-between; gap:7px; padding:0 6px; }
+#wc-ai h2 { font:670 17px/1.4 var(--f-body); margin:0 auto 0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#wc-ai #wc-back,#wc-ai #wc-close { color:var(--ink-3); border-radius:50%; width:29px; height:29px; padding:0; }
+#wc-ai p { margin:5px 9px 12px; font-size:12.5px; color:var(--ink-2); overflow-wrap:anywhere; }
+#wc-options { display:grid; gap:4px; }
+#wc-ai .wc-row { display:flex; align-items:center; min-width:0; gap:2px; border-radius:14px; transition:background .15s; }
+#wc-ai .wc-row:has([aria-pressed=true]),#wc-ai .wc-row:has([aria-pressed=true]):hover { background:var(--accent-soft); }
+#wc-ai .wc-row:hover { background:var(--code-bg); }
+#wc-ai .wc-choose { flex:1; min-width:0; padding:10px; gap:12px; text-align:left; }
+#wc-ai .wc-choose:enabled:hover { background:none; }
+#wc-ai .wc-choose span { display:grid; gap:1px; margin-right:auto; min-width:0; }
+#wc-ai .wc-choose b,#wc-ai .wc-choose small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#wc-ai .wc-choose b { font-weight:610; }
+#wc-ai small { color:var(--ink-3); font-size:12px; font-weight:400; }
+#wc-ai .wc-symbol { display:grid; place-items:center; color:var(--accent); flex:none; }
+#wc-ai .wc-choose > i:first-child { width:37px; height:37px; border-radius:12px; color:var(--accent); background:var(--accent-soft); }
+#wc-ai .wc-choose > i:first-child svg { height:20px; width:20px; }
+#wc-ai .wc-choose > i.wc-claude:first-child { color:var(--warn); background:var(--warn-soft); }
+#wc-ai .wc-choose > i.wc-codex:first-child { color:var(--ok); background:var(--ok-soft); }
+#wc-ai .wc-choose > i.wc-add:first-child { background:transparent; border:1px dashed var(--l2); }
+#wc-ai .wc-choose[aria-pressed=true] > i:first-child { background:var(--sheet); }
+#wc-ai .wc-choose[data-id=add],#wc-ai .wc-choose[aria-pressed=true] b { color:var(--accent); }
+#wc-ai button.wc-more { padding:6px; margin-right:7px; }
+#wc-ai button.wc-more:hover { background:var(--sheet); }
+#wc-ai button.wc-more i,#wc-ai .wc-next { color:var(--ink-3); }
+#wc-ai button.wc-more svg { stroke-width:3; }
+#wc-ai .wc-choose[aria-pressed=true] .wc-tick svg { stroke-width:2.4; }
+#wc-ai #wc-form { padding:0 8px 7px; }
+#wc-ai label { display:block; font-weight:550; font-size:13px; min-width:0; margin-top:14px; }
+#wc-ai input { display:block; font-weight:400; width:100%; margin-top:6px; border:1px solid var(--rule); background:var(--paper); padding:10px; }
+#wc-ai input:focus { background:var(--sheet); }
+#wc-ai .wc-two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#wc-ai #wc-hint { margin:14px 0 5px; }
+#wc-ai #wc-message { padding:8px; color:var(--accent); border-radius:9px; background:var(--accent-soft); margin:12px 5px 3px; font-weight:560; }
+#wc-ai #wc-message:empty { display:none; }
+#wc-ai #wc-message[data-state=ok] { background:var(--ok-soft); color:var(--ok); }
+#wc-ai #wc-message[data-state=error] { background:var(--warn-soft); color:var(--warn); }
+#wc-ai .wc-actions { justify-content:flex-end; margin-top:18px; padding:0; flex-wrap:wrap; font-size:13px; }
+#wc-ai #wc-remove { margin-right:auto; color:var(--bad); padding-inline:4px; }
+#wc-ai #wc-test { background:var(--code-bg); }
+#wc-ai #wc-use { background:var(--accent); color:var(--accent-ink); font-weight:600; }
+#wc-ai #wc-use:hover { background:var(--accent-2); }
+#wc-ai .wc-foot { flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--rule); color:var(--ink-3); font-size:12px; margin-top:9px; }
+#wc-ai .wc-foot a { text-decoration:none; color:var(--accent); }
+#wc-ai #wc-exit { color:var(--ink-3); padding:5px 8px; }
+#wc-ai #wc-exit:hover { color:var(--bad); }
+@media(max-width:640px) {
+  #wc-ai .wc-two { display:block; }
+  .vl-nav > div { gap:10px; padding:0 10px; }
+  .vl-nav button.vl-model, .top button.vl-model { max-width:92px; padding:6px 8px; }
+  .vl-nav .vl-brand span { display:none; }
+}
+
+/* 页内切换只移动新内容，跨页面时由浏览器保留旧画面。 */
+@view-transition { navigation:auto; }
+@media (prefers-reduced-motion:no-preference) {
+  #wc-ai[open] { animation:wc-open .21s cubic-bezier(.16,.84,.35,1); }
+  #wc-ai[open]::backdrop { animation:wc-fade .18s ease-out; }
+  #wc-ai #wc-form:not([hidden]) { animation:wc-forward .2s ease-out; }
+  #wc-ai #wc-options:not([hidden]) { animation:wc-back .2s ease-out; }
+  .knowledge-tree .revealed, .outline-extra.revealed { animation:wc-reveal .19s ease-out; }
+  ::view-transition-old(root) { animation:wc-fade .16s ease-in reverse both; }
+  ::view-transition-new(root) { animation:wc-forward .23s cubic-bezier(.2,.75,.3,1) both; }
+  html:has(#home)::view-transition-new(root) { animation-name:wc-back; }
+}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation:none!important; }
+}
+@keyframes wc-open { from { opacity:0; transform:translateY(-6px) scale(.955); } }
+@keyframes wc-reveal { from { opacity:.35; transform:translateY(-4px); } }
+@keyframes wc-forward { from { opacity:0; transform:translateX(15px); } }
+@keyframes wc-back { from { opacity:0; transform:translateX(-12px); } }
+@keyframes wc-fade { from { opacity:0; } to { opacity:1; } }
+
+/* 设备上的阅读偏好。设置与窗口拖动区分开，预览里的两侧随滑杆变化。 */
+#wc-settings, #wc-layout button { display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent; color:var(--ink-2); border-radius:10px; padding:8px; cursor:pointer; font:inherit; }
+#wc-settings { flex:none; width:34px; height:34px; }
+#wc-settings .vl-icon { width:19px; height:19px; }
+.wc-nav-tools { margin-left:auto; min-width:0; display:flex; align-items:center; gap:10px; }
+#wc-settings:is(:hover,[aria-expanded=true]), #wc-layout button:hover { color:var(--accent); background:var(--accent-soft); }
+#wc-layout { color:var(--ink); background:var(--sheet); border:1px solid var(--rule); border-radius:22px; padding:0; width:min(354px,92vw); max-height:90dvh; box-shadow:var(--shadow-lg); font:14px/1.5 var(--f-body); }
+#wc-layout::backdrop { background:#10213c13; }
+.wc-layout-body { padding:16px 22px 18px; }
+#wc-layout :is(header,label,.wc-layout-row) { display:flex; justify-content:space-between; align-items:center; }
+#wc-layout h2 { font:700 18px/1.55 var(--f-display); margin:0; }
+#wc-layout header { margin:0 -6px 12px 0; }
+#wc-layout #wc-auto { color:var(--accent); font-size:12px; padding:4px 7px; margin-right:-7px; }
+#wc-sample { display:grid; gap:5px; padding:7px; background:var(--code-bg); border-radius:14px; margin:10px 0 16px; }
+#wc-sample div { white-space:nowrap; display:grid; justify-items:start; align-content:start; padding:9px 7px; gap:6px; min-width:0; background:var(--sheet); color:var(--ink-2); font:550 11px/1.5 var(--f-body); border-radius:9px; }
+#wc-sample div:nth-child(2) { color:var(--accent); background:var(--accent-soft); }
+#wc-sample i { width:100%; height:3px; border-radius:4px; background:currentColor; opacity:.25; }
+#wc-sample i:last-child { width:63%; }
+#wc-layout label { font-size:13px; font-weight:550; }
+#wc-layout output { color:var(--accent); font-variant-numeric:tabular-nums; }
+#wc-layout input { width:100%; accent-color:var(--accent); margin:8px 0 14px; padding:0; cursor:pointer; }
+#wc-layout-note { margin:0; color:var(--ink-3); font-size:12px; }
+@media (min-width:600px) and (min-height:500px) {
+  #wc-layout { margin:0; inset:var(--layout-y) var(--layout-x) auto auto; transform-origin:top right; }
+}
+@media (max-width:760px) { .wc-nav-tools { gap:4px; } }
+@media (max-width:480px) {
+  .vl-nav > div { gap:8px; padding:0 10px; }
+  .vl-nav .vl-brand span { display:none; }
+  .vl-nav .vl-model { max-width:90px; min-width:0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #wc-layout[open] { animation:settings-in .18s ease-out; }
+  @keyframes settings-in { from { opacity:0; transform:translateY(-5px) scale(.975); } }
+}

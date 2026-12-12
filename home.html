@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<title>问弦 WenChord</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--theme-->
+<style>
+html, body { margin: 0; min-height: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { min-height: 100vh; color: var(--ink); font: 15px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
+button, textarea { font: inherit; color: inherit; }
+/* 学习空间 */
+.home { max-width:1160px; margin:auto; padding:32px 32px 80px; }
+.hero { position:relative; isolation:isolate; border-radius:24px; padding:36px 42px 38px; background:var(--hero); }
+.hero::before { content:''; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(var(--line-art) .85px,transparent 1px) 0 0/17px 17px; mask-image:linear-gradient(90deg, transparent 48%,#000); opacity:.19; z-index:-1; }
+.topic-art {
+  position:absolute; right:2.4%; top:50%; transform:translateY(-50%); width:36.5%; height:86%;
+  pointer-events:none; user-select:none; display:block; object-fit:contain; object-position:center;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .topic-art { animation:art-enter .45s ease-out; }
+  @keyframes art-enter { from { opacity:0; } }
+}
+.intro { width:60%; }
+h1 { font:720 clamp(26px,2.4vw,34px)/1.35 var(--f-display); margin:0 0 22px; letter-spacing:-.03em; }
+.ask-row { display:grid; grid-template-columns:1fr auto; gap:10px; padding:17px 16px 12px 20px; border:1px solid color-mix(in srgb,var(--accent) 12%,var(--sheet)); border-radius:18px; background:var(--sheet); box-shadow:0 5px 18px -9px #23488422; transition:border-color .18s,box-shadow .18s; }
+.ask-row:focus-within { border-color:color-mix(in srgb,var(--accent) 50%,var(--sheet)); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 9%,transparent),var(--shadow-lg); }
+#q { grid-column:1/-1; width:100%; min-width:0; min-height:54px; max-height:200px; background:transparent; border:none; outline:none; padding:0; font:16px/1.65 var(--f-body); resize:none; }
+#q::placeholder, #search::placeholder { color:var(--ink-3); }
+.adds { display:flex; align-items:center; gap:6px; margin-left:-7px; }
+.adds .pick { display:inline-flex; gap:6px; align-items:center; padding:6px 9px; background:none; border:0; border-radius:8px; font-size:13px; color:var(--ink-2); cursor:pointer; }
+.adds .pick:hover { background:var(--code-bg); color:var(--accent); }
+.send { width:40px; height:40px; border-radius:12px; border:none; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; cursor:pointer; }
+.send:hover { filter:brightness(1.08); }
+.send:disabled, #q:placeholder-shown ~ .send { color:var(--ink-3); background:var(--code-bg); cursor:default; }
+#status { color:var(--bad); margin:8px 0 0; font-size:13px; }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,32%); gap:36px; margin-top:34px; }
+.workspace.solo { grid-template-columns:minmax(0,1fr); }
+.list-h { display:flex; gap:10px; align-items:center; min-height:36px; margin:0 0 14px; font-size:19px; line-height:1.4; font-weight:660; }
+.list-h small { font:500 14px var(--f-body); color:var(--ink-3); }
+.search { display:flex; gap:8px; align-items:center; margin-left:auto; border:1px solid transparent; color:var(--ink-3); padding:6px 10px; border-radius:10px; background:var(--sheet); border-color:var(--rule); }
+.search:focus-within { color:var(--accent); border-color:currentColor; }
+#search { width:140px; padding:0; border:none; outline:none; background:none; color:var(--ink); font:400 13px/1.55 var(--f-body); }
+.list, .reviews { background:var(--sheet); border:1px solid var(--rule); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; }
+.pw { position:relative; }
+.pw:has(.resume-branch) .proj { padding-bottom:9px; }
+.pw:has(.resume-branch) .pdel { top:42px; bottom:auto; }
+.proj p em { font:600 12px/1.4 var(--f-body); color:var(--accent); margin-right:8px; }
+.resume-branch { display:flex; align-items:center; width:fit-content; max-width:calc(100% - 94px); margin:0 14px 14px 76px; padding:5px 9px 5px 4px; gap:8px; color:var(--ink-2); border-radius:9px; text-decoration:none; font-size:13px; transition:background .18s,color .18s; }
+.resume-branch strong { color:var(--accent); font-size:12px; flex:none; }
+.resume-branch svg { color:var(--accent); width:15px; height:15px; }
+.resume-branch span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.resume-branch:hover { color:var(--accent); background:var(--accent-soft); }
+@media (max-width:650px) { .resume-branch { margin-left:54px; max-width:calc(100% - 66px); gap:5px; } }
+.list > * + *, .reviews > * + * { border-top:1px solid var(--rule); }
+.proj { display:grid; align-items:center; grid-template-columns:44px minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:15px; row-gap:4px; padding:18px 21px; color:inherit; text-decoration:none; }
+.proj:hover, .review:hover { background:color-mix(in srgb,var(--accent-soft) 40%,var(--sheet)); }
+.proj:hover b, .review:hover b { color:var(--accent); }
+.proj b, .review b { font-size:15.5px; font-weight:620; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.proj p { margin:0; font-size:13.5px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.proj span, .proj small { font-size:12px; text-align:right; color:var(--ink-3); }
+.proj small { grid-column:3; grid-row:1; }
+.proj span { grid-column:3; grid-row:2; }
+.mono { display:grid; grid-row:1/3; place-items:center; width:44px; height:44px; border-radius:13px; color:hsl(var(--h) 64% 44%); background:hsl(var(--h) 82% 95%); }
+.mono svg { width:24px; height:24px; }
+@media(prefers-color-scheme:dark) { .mono { color:hsl(var(--h) 75% 76%); background:hsl(var(--h) 25% 25%); } }
+.pdel { position:absolute; right:14px; bottom:14px; opacity:0; border:0; background:var(--sheet); padding:4px 7px; border-radius:7px; cursor:pointer; font-size:12px; color:var(--ink-2); }
+.pdel { pointer-events:none; }
+.pw:hover .pdel, .pdel.arm, .pdel:focus-visible { opacity:1; pointer-events:auto; }
+.pw:has(.pdel):hover .proj span, .pw:has(.pdel:focus-visible, .arm) .proj span { visibility:hidden; }
+@media (hover:none) { .pdel { opacity:1; pointer-events:auto; } .pw:has(.pdel) .proj span { visibility:hidden; } }
+.pdel:hover, .pdel.arm { color:var(--bad); background:color-mix(in srgb,var(--bad) 9%,var(--sheet)); }
+.list-h a { display:flex; gap:3px; align-items:center; margin-left:auto; color:var(--accent); font-size:13.5px; font-weight:500; text-decoration:none; }
+.review { display:block; color:inherit; padding:19px 20px; text-decoration:none; }
+.review div { display:flex; align-items:center; gap:10px; }
+.review small { flex:none; color:var(--accent); background:var(--accent-soft); font-size:11.5px; padding:2px 8px; border-radius:6px; margin-left:auto; }
+.review p { color:var(--ink-2); margin:8px 0 0; font-size:13.5px; line-height:1.65; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.review .vl-icon { color:var(--warn); }
+#no-match { margin:0; padding:34px; text-align:center; color:var(--ink-3); }
+#models { margin-top:36px; }
+/* 一门课的页：返回首页、课名，下面按顺序一集一张卡片 */
+.course-view .workspace { display:block; }
+.course-view .proj { grid-template-columns:minmax(0,1fr) auto; }
+.course-view .proj :is(span,small) { grid-column:2; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 14px; text-decoration: none; padding: 4px 8px; margin-left: -8px; border-radius: 8px; }
+.back:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.course-head { margin: 0 0 26px; }
+.course-head h1 { text-align: left; margin: 14px 0 6px; }
+.course-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+/* 思维模型：在复述页里收进来的图，所有项目的，最近收的在前。点一张回到它在复述页里的那个回答 */
+.mlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%,340px), 1fr)); gap: 12px; }
+.model { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 14px; border: 1px solid var(--rule); border-radius: 18px; background: var(--sheet); color: inherit; text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.model:hover { border-color: color-mix(in srgb, var(--accent) 30%, var(--rule)); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.model b { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.model span { color: var(--ink-3); font-size: 12.5px; }
+.dw { min-height: 0; }
+/* 一个项目都还没有时，输入框下面三个能点的问题（新用户不知道从哪问起）；开过一个项目就不出现 */
+.starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 2px 0; }
+.starters button { padding: 8px 16px; border: 1px solid var(--rule); border-radius: 999px; background: color-mix(in srgb, var(--sheet) 80%, transparent); color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; transition: border-color .15s, color .15s, background .15s, transform .15s; }
+.starters button:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--rule)); background: var(--accent-soft); color: var(--accent); transform: translateY(-1px); }
+/* 加文件夹：输入框里发送按钮左边一个文件夹按钮；点开在输入框下面浏览本机的文件夹 */
+.picker { margin: 12px 0 0; padding: 12px; border: 1px solid var(--rule); border-radius: 18px; background: var(--sheet); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.pk-bar, .pk-foot { display: flex; gap: 8px; align-items: center; }
+.pk-foot { justify-content: flex-end; }
+.pk-path { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); font: 13px/1.4 var(--f-mono); color: var(--ink); }
+.pk-path:focus { outline: none; border-color: var(--accent); }
+.pk-btn { flex: none; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.pk-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 35%, var(--rule)); color: var(--accent); }
+.pk-btn:disabled { opacity: .45; cursor: default; }
+.pk-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: var(--accent-ink); }
+.pk-dirs { list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow: auto; border: 1px solid var(--rule); border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px; }
+.pk-dirs button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 7px 10px; border-radius: 8px; text-align: left; font: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pk-dirs button:hover { background: var(--accent-soft); color: var(--accent); }
+.pk-dirs em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 7px; }
+.pk-hint { padding: 10px; color: var(--ink-3); font-size: 13px; }
+.att-f { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule)); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 600; align-self: center; }
+.att-fx { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 15px; cursor: pointer; }
+.att-fx:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+/* 贴进来的图：输入框上面一排小图，右上角一个 × 去掉 */
+.att { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 4px 10px; }
+.att-i { position: relative; width: 72px; height: 72px; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); background: var(--sheet); box-shadow: var(--shadow); }
+.att-i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-x { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 70%, transparent); color: var(--sheet); font-size: 14px; line-height: 1; cursor: pointer; }
+.ask-row.drop { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), var(--shadow-lg); }
+.ask-row.has-att #q:placeholder-shown ~ .send { background:var(--accent); color:var(--accent-ink); cursor:pointer; }
+@media(max-width:900px) {
+  .workspace { grid-template-columns:minmax(0,1fr); gap:26px; }
+  .hero { padding:28px; }
+}
+@media(max-width:680px) {
+  .home { padding:16px 14px 56px; }
+  .hero { padding:22px 15px 15px; border-radius:18px; }
+  .topic-art { position:relative; width:min(72%,220px); height:auto; aspect-ratio:18/11; margin:8px auto 0; top:auto; right:auto; transform:none; }
+  .hero { display:flex; flex-direction:column; }
+  .intro { order:-1; }
+  .intro { width:100%; }
+  h1 { font-size:clamp(20px,5.6vw,26px); }
+  .ask-row { padding:14px 12px 10px; border-radius:14px; }
+  #q { font-size:16px; }
+  .workspace { margin-top:24px; }
+  .list-h { font-size:17px; margin-bottom:10px; gap:7px; }
+  #search { width:90px; }
+  .proj { grid-template-columns:36px minmax(0,1fr) auto; column-gap:10px; padding:15px 12px; }
+  .mono { width:36px; height:36px; border-radius:11px; }
+  .proj b { font-size:14.5px; }
+  .proj p { font-size:13px; }
+  .pdel { bottom:10px; right:7px; }
+  .proj span, .proj small { font-size:11px; }
+  .pk-dirs { grid-template-columns:minmax(0,1fr); }
+  .starters { justify-content:flex-start; }
+  .starters button { text-align:left; max-width:100%; }
+}
+.dw svg { display: block; width: 100%; height: auto; max-height: 300px; overflow: visible; fill: var(--ink); font-family: var(--f-body); font-size: 14px; }
+</style>
+
+<!--nav-->
+<main class="home" id="home">
+  <header class="course-head" id="course-head" hidden></header>
+  <section class="hero" id="home-title">
+    <img class="topic-art" id="topic-art" alt="" aria-hidden="true" draggable="false" decoding="async" hidden>
+    <div class="intro">
+      <h1>今天想弄懂什么？</h1>
+      <div class="att" id="att" hidden></div>
+      <form class="ask-row" id="new">
+        <textarea id="q" rows="2" maxlength="4000" placeholder="说说你的理解，或贴一张看不懂的图…" aria-label="想学什么"></textarea>
+        <div class="adds">
+          <input type="file" accept="image/*" id="image-input" hidden multiple>
+          <button type="button" class="pick" id="image-pick"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 3 3 5-6 4 4"/></svg>图片</button>
+          <button type="button" class="pick" id="pick" title="加一个文件夹给 AI 读"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2zM8 13h8m-4-4v8"/></svg>文件夹</button>
+        </div>
+        <button type="submit" class="send" id="go" title="开始学习" aria-label="开始学习"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </form>
+    </div>
+    <div class="picker" id="picker" hidden></div>
+    <p class="status" id="status" role="status" hidden></p>
+  </section>
+  <div class="starters" id="starters" hidden></div>
+  <div class="workspace solo" id="workspace">
+    <section id="projects" hidden>
+      <div class="list-h">继续学习 <small id="total"></small>
+        <label class="search"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="搜索项目" aria-label="搜索项目或最近的问题"></label>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+    <aside id="review" hidden>
+      <div class="list-h">回头看看 <small id="due"></small><a href="/_me/#due-sec">全部复习<svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></a></div>
+      <div class="reviews" id="reviews"></div>
+    </aside>
+  </div>
+  <section id="models" hidden><h2 class="list-h">思维模型</h2><div class="mlist" id="mlist"></div></section>
+</main>
+<script src="/_vendor/purify.min.js"></script>
+<script type="application/json" id="home-data">__HOME_JSON__</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let data = { topics: [], models: [], page: 0 };
+  try { data = JSON.parse($('home-data').textContent); } catch { /* 直接双击打开的文件，没有数据 */ }
+
+  // 多久以前
+  function ago(iso) {
+    const t = Date.parse(iso);
+    if (!t) return '';
+    const s = (Date.now() - t) / 1000;
+    if (s < 60) return '刚刚';
+    if (s < 3600) return Math.floor(s / 60) + ' 分钟前';
+    if (s < 86400) return Math.floor(s / 3600) + ' 小时前';
+    if (s < 2 * 86400) return '昨天';
+    const d = new Date(t);
+    return (d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + ' 年 ') + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+  }
+  // 一个项目一张卡片，右下角能删（课程那张叠起来的卡片不能删）
+  const glyphs = [
+    [227, 'M3 19V5m0 14h18M4 16C11 16 11 6 20 6M13 8v10'],
+    [166, 'm2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5'],
+    [28, 'M5 4h10l4 4v12H5zM14 4v5h5M9 13h6m-6 3h4'],
+    [263, 'M8 7h8m-8 10h8M6 9v6M4 5h4v4H4zM16 5h4v4h-4zM4 15h4v4H4zM16 15h4v4h-4z'],
+    [194, 'M2 12h4l3-8 5 16 3-8h5'],
+  ];
+  const mono = (t) => {
+    let h = 0;
+    for (const c of t.slug) h = (h * 31 + c.codePointAt(0)) >>> 0;
+    const [hue, path] = glyphs[t.icon] || glyphs[h % glyphs.length];
+    return '<i class="mono" style="--h:' + hue + '"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg></i>';
+  };
+  const preview = document.querySelector('.vl-model').dataset.mode === 'preview';
+  function resume(t,branch=false) {
+    const base=preview?encodeURIComponent(t.slug)+'.html':'/'+encodeURIComponent(t.slug)+'/';
+    const id=branch?t.lastId:t.mainId || (!t.lastThread && t.lastId);
+    const thread=branch && t.lastThread;
+    return base+(id?'#'+(thread?'t='+encodeURIComponent(thread)+'&':'')+'q='+encodeURIComponent(id):'');
+  }
+  function resumeBranch(t) {
+    if (!t.lastThread || !t.lastId) return '';
+    const where=t.sourceNumber?'第 '+t.sourceNumber+' 问的':'';
+    return '<a class="resume-branch" href="'+esc(resume(t,true))+'" title="继续'+where+'追问 · '+esc(t.last)+'">'+
+      '<svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v7a5 5 0 0 0 5 5h9m-5-5 5 5-5 5"/></svg>'+
+      '<strong>继续'+where+'追问</strong><span>'+esc(t.last)+'</span></a>';
+  }
+  // 一幅安静的装饰画。只根据真正进入过的项目选择，搜索和悬停都不会改动。
+  /*sketch-renderer*/
+  const sketches=__SKETCHES__;
+  const projectArt=$('topic-art');
+  let lastDrawing='';
+  function showIllustration(topics) {
+    let slug='';
+    try { if (!preview) slug=localStorage.getItem('wc-study-project') || ''; } catch { /* 最近一次提问也能定位 */ }
+    const recent=topics.find(t=>t.slug===slug) || topics[0];
+    const art=recent?.illustration;
+    const scene=typeof art==='string' && Object.hasOwn(sketches,art) ? art : 'study';
+    const key=JSON.stringify(art || scene);
+    if (key===lastDrawing) return;
+    lastDrawing=key;
+    const svg=sketchSvg(art) || sketchSvg(sketches[scene]);
+    projectArt.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    projectArt.hidden=false;
+  }
+  window.addEventListener('pageshow',()=>{if(!data.course)showIllustration(data.topics||[]);});
+  window.addEventListener('storage',e=>{if(e.key==='wc-study-project' && !data.course)showIllustration(data.topics||[]);});
+  const card = (t) => '<div class="pw"><a class="proj" href="' + resume(t) + '">' + mono(t) + '<b>' + esc(t.title) + '</b><p>' +
+    (t.lastThread?'<em>主线</em>':'')+esc(t.mainQuestion || (!t.lastThread && t.last) || t.scope || t.title)+'</p><small>' + esc(ago(t.at)) + '</small><span>' +
+    (t.preparing ? '正在准备' : t.count + ' 个问题') + '</span></a>' + resumeBranch(t) +
+    (preview ? '' : '<button type="button" class="pdel' + (delArm === t.slug ? ' arm' : '') + '" data-del="' + esc(t.slug) + '"' + (deleting.has(t.slug) ? ' disabled' : '') + '>' + delLabel(t.slug) + '</button>') + '</div>';
+  // 删除要点两下：第一下变成「确定删除」，再点才删；点到别处、过 5 秒就恢复。按项目记着，每隔几秒重画列表也还在
+  let delArm = null;
+  let delTimer = 0;
+  const deleting = new Set();
+  const delLabel = (slug) => (deleting.has(slug) ? '正在删除' : delArm === slug ? '确定删除' : '删除');
+  function arm(slug) {
+    clearTimeout(delTimer);
+    delArm = slug;
+    if (slug) delTimer = setTimeout(() => arm(null), 5000);
+    document.querySelectorAll('#list [data-del]').forEach((b) => { b.classList.toggle('arm', b.dataset.del === delArm); b.textContent = delLabel(b.dataset.del); });
+  }
+  async function del(slug) {
+    arm(null);
+    deleting.add(slug);
+    render();
+    try {
+      const r = await fetch('/api/project?slug=' + encodeURIComponent(slug), { method: 'DELETE' });
+      if (!r.ok && r.status !== 404) throw new Error('delete');
+      data.topics = (data.topics || []).filter((t) => t.slug !== slug);
+      data.models = (data.models || []).filter((m) => m.slug !== slug);
+      say('');
+    } catch {
+      say(location.protocol === 'file:' ? '没连上本机服务。' : '没删掉，再试一次。');
+    }
+    deleting.delete(slug);
+    render();
+    if (!data.course) renderModels();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-del]');
+    if (!b) { if (delArm) arm(null); return; }
+    if (mode === 'preview') { say('离线示例不能删除。'); return; }
+    e.preventDefault();
+    if (b.disabled) return;
+    if (delArm === b.dataset.del) del(b.dataset.del); else arm(b.dataset.del);
+  });
+  const courseUrl = (c) => '/_course/' + encodeURIComponent(c.id) + '/';
+  const asked = (ls) => ls.reduce((n, t) => n + (t.count || 0), 0);
+  // 几集加起来多长：「2:02:28」这样的时长相加，按小时说
+  function hours(ls) {
+    const sec = ls.reduce((n, t) => { const p = String(t.course.duration || '').split(':').map(Number); return n + (p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : 0); }, 0);
+    return sec ? '约 ' + Math.round(sec / 3600) + ' 小时' : '';
+  }
+  function render() {
+    const ts = data.topics || [];
+    if (data.course) { renderCourse(ts); return; }
+    // 一门课的几集收成一张叠起来的卡片，放在这门课最近学过的那一集的位置
+    const items = [];
+    const groups = Object.create(null);
+    for (const t of ts) {
+      if (!t.course) { items.push(t); continue; }
+      const k = t.course.id;
+      if (!groups[k]) { groups[k] = { group: t.course, lessons: [] }; items.push(groups[k]); }
+      groups[k].lessons.push(t);
+    }
+    $('projects').hidden = !ts.length;
+    $('home').classList.toggle('has-list', ts.length > 0);
+    const me = data.me || {};
+    const reviews = me.reviews || [];
+    $('workspace').classList.toggle('solo', !reviews.length);
+    $('review').hidden = !reviews.length;
+    $('due').textContent = me.due || '';
+    const previews = reviews.map((c) => '<a class="review" href="' + (preview ? 'me.html' : '/_me/') + '#review-' + encodeURIComponent(c.id) + '"><div><b>' + esc(c.name) + '</b><small>' + esc(c.level) + '</small></div><p>' + esc(c.gap) + '</p></a>').join('');
+    if ($('reviews').innerHTML !== previews) $('reviews').innerHTML = previews;
+    $('starters').hidden = ts.length > 0;
+    const query = $('search').value.toLowerCase().replace(/\s/g, '');
+    const matches = (t) => [t.title, t.last, t.mainQuestion, t.scope, t.course?.name].join(' ').toLowerCase().replace(/\s/g, '').includes(query);
+    const shown = items.filter((it) => it.group ? it.lessons.some(matches) : matches(it));
+    showIllustration(ts);
+    $('total').textContent = query ? shown.length + ' / ' + items.length : items.length;
+    const html = shown.map((it) => {
+      if (!it.group) return card(it);
+      const ls = it.lessons;
+      return '<a class="proj stack" href="' + courseUrl(it.group) + '">' + mono(ls[0]) + '<b>' + esc(it.group.name) + '</b><p>' + esc(it.group.teacher) + '</p><small>' + ago(ls[0].at) + '</small><span>' +
+        [ls.length + ' 集', asked(ls) + ' 个问题'].join(' · ') + '</span></a>';
+    }).join('') || '<p id="no-match">没找到匹配的学习项目</p>';
+    if (html !== lastList) { $('list').innerHTML = html; lastList = html; }
+  }
+  let lastList = '';
+  $('search').addEventListener('input',render);
+  // 一门课的页：按第几集排，一集一张卡片
+  function renderCourse(ts) {
+    const ls = ts.filter((t) => t.course && t.course.id === data.course).sort((a, b) => (a.course.no || 0) - (b.course.no || 0));
+    const c = ls[0] ? ls[0].course : { name: data.course, teacher: '' };
+    document.title = c.name + ' · 问弦 WenChord';
+    $('home').classList.add('course-view');
+    $('home-title').hidden = true;
+    $('new').hidden = true;
+    $('models').hidden = true;
+    $('course-head').hidden = false;
+    $('course-head').innerHTML = '<a class="back" href="/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>我的学习</a>' +
+      '<h1>' + esc(c.name) + '</h1><p>' + [c.teacher, ls.length ? ls.length + ' 集' : '', hours(ls)].filter(Boolean).map(esc).join(' · ') + '</p>';
+    $('projects').hidden = false;
+    $('projects').querySelector('.list-h').hidden = true;
+    $('list').innerHTML = ls.length ? ls.map((t) => '<div class="pw"><a class="proj" href="' + resume(t) + '"><small>' + esc(['第 ' + t.course.no + ' 集', t.course.duration.replace(/:\d\d$/, '')].filter(Boolean).join(' · ')) + '</small><b>' + esc(t.title.replace(/^[A-Za-z]+\d+\s+/, '')) + '</b><p>' + esc(t.scope) + '</p><span>' +
+      [t.count ? t.count + ' 个问题' : '', ago(t.at)].filter(Boolean).join(' · ') + '</span></a>'+resumeBranch(t)+'</div>').join('') : '<p class="status">这门课还没有内容。</p>';
+  }
+  render();
+
+  // 思维模型：图和学习页里一样清理（去掉脚本和外部资源，链接只留图里自己的 #id），再给每张图里的 id 加前缀，几张图都叫 arrow 也不会串
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  if (window.DOMPurify) {
+    DOMPurify.addHook('uponSanitizeAttribute', (node, d) => {
+      if (node.namespaceURI !== SVG_NS) return;
+      const v = String(d.attrValue || '');
+      if ((d.attrName === 'href' || d.attrName === 'xlink:href') && !v.startsWith('#')) d.keepAttr = false;
+      else if (/url\(\s*['"]?(?!#)/i.test(v)) d.keepAttr = false;
+    });
+  }
+  const drawing = (src) => (window.DOMPurify && /^\s*<svg[\s>]/i.test(src || '') ? DOMPurify.sanitize(src, { USE_PROFILES: { svg: true, svgFilters: true }, FORBID_TAGS: ['style', 'image', 'foreignObject', 'a', 'script'] }) : '');
+  function fixIds(root) {
+    root.querySelectorAll('.dw svg').forEach((svg, k) => {
+      svg.removeAttribute('width');
+      svg.removeAttribute('height');
+      const pre = 'm' + k + '-';
+      const map = {};
+      svg.querySelectorAll('[id]').forEach((el) => { map[el.id] = pre + el.id; el.id = pre + el.id; });
+      if (!Object.keys(map).length) return;
+      const fix = (v) => v.replace(/url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/g, (m, id) => (map[id] ? 'url(#' + map[id] + ')' : m)).replace(/^#(.+)$/, (m, id) => (map[id] ? '#' + map[id] : m));
+      svg.querySelectorAll('*').forEach((el) => { for (const a of [...el.attributes]) { const v = fix(a.value); if (v !== a.value) el.setAttribute(a.name, v); } });
+    });
+  }
+  let modelSig = '';
+  function renderModels() {
+    const ms = data.models || [];
+    const sig = ms.map((m) => m.slug + m.qa + m.i + m.at).join();
+    if (sig === modelSig) return;
+    modelSig = sig;
+    $('models').hidden = !ms.length;
+    $('mlist').innerHTML = ms.map((m) => '<a class="model" href="/' + encodeURIComponent(m.slug) + '/#t=' + encodeURIComponent(m.thread) + '&amp;q=' + encodeURIComponent(m.qa) + '&amp;i=' + m.i + '" title="' + esc(m.alt) + '">' +
+      '<div class="dw">' + drawing(m.svg) + '</div><b>' + esc(m.title || '思维模型') + '</b><span>' + [esc(m.project), ago(m.at)].filter(Boolean).join(' · ') + '</span></a>').join('');
+    fixIds($('mlist'));
+  }
+  if (!data.course) renderModels();
+
+  const q = $('q');
+  const ai = document.querySelector('.vl-model');
+  let mode = ai.dataset.mode;
+  window.addEventListener('wc-connection',()=>{
+    mode=ai.dataset.mode;
+    $('pick').hidden=mode!=='files';
+    if(mode!=='files'){folders=[]; $('picker').hidden=true; renderAtt();}
+  });
+  $('pick').hidden = mode !== 'files';
+  $('image-pick').addEventListener('click', () => $('image-input').click());
+  $('image-input').addEventListener('change', (e) => { addImages(e.target.files); e.target.value = ''; q.focus(); });
+  const fit = () => { q.style.height = 'auto'; q.style.height = Math.min(200, q.scrollHeight + 2) + 'px'; };
+  q.addEventListener('input', fit);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); start(); }
+  });
+  $('new').addEventListener('submit', (e) => { e.preventDefault(); start(); });
+  // 起步的问题：点一个，填进输入框，确认后再发
+  const STARTERS = ['梯度下降的第一步怎么算？', '为什么日落时天空会变红？', '用一个例子解释注意力机制'];
+  $('starters').innerHTML = STARTERS.map((t) => '<button type="button">' + esc(t) + '</button>').join('');
+  $('starters').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || busy) return;
+    q.value = b.textContent;
+    fit();
+    q.focus();
+  });
+  const say = (msg) => { $('status').textContent = msg; $('status').hidden = !msg; };
+
+  // ---------- 贴图：输入框里粘贴或拖进来的图。项目还没开，先留在页面上；开好项目再传进去，路径带给学习页 ----------
+  let att = [];
+  const BIG = 3.5 * 1024 * 1024;
+  async function shrinkImage(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch { return file; }
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && file.size <= BIG && /^image\/(png|jpeg|webp|gif)$/.test(file.type)) { if (bmp.close) bmp.close(); return file; }
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * scale));
+    c.height = Math.max(1, Math.round(bmp.height * scale));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    const png = await new Promise((r) => c.toBlob(r, 'image/png'));
+    if (png && png.size <= BIG) return png;
+    return await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+  }
+  const toBase64 = (blob) => new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve(String(fr.result).split(',')[1] || ''); fr.onerror = reject; fr.readAsDataURL(blob); });
+  function addImages(files) {
+    const imgs = [...(files || [])].filter((f) => f && /^image\//.test(f.type));
+    if (!imgs.length) return false;
+    if (busy) return true;
+    for (const f of imgs) {
+      if (att.length >= 4) { say('一次最多带 4 张图。'); break; }
+      att.push({ id: Math.random().toString(36).slice(2), url: URL.createObjectURL(f), file:f });
+    }
+    renderAtt();
+    return true;
+  }
+  // 选的文件夹（他的项目）：开项目时交给服务放进资料，AI 回答时就读得到
+  let folders = [];
+  const baseName = p => String(p || '').split(/[\\/]/).filter(Boolean).pop() || p;
+  function renderAtt() {
+    $('att').hidden = !att.length && !folders.length;
+    $('att').innerHTML = folders.map((f) => '<span class="att-f" title="' + esc(f) + '">📁 ' + esc(baseName(f)) + '<button type="button" class="att-fx" data-fdel="' + esc(f) + '" aria-label="去掉这个文件夹">×</button></span>').join('') +
+      att.map((a) => '<span class="att-i"><img src="' + esc(a.url) + '" alt="贴进来的图"><button type="button" class="att-x" data-att="' + esc(a.id) + '" title="去掉这张图" aria-label="去掉这张图">×</button></span>').join('');
+    $('new').classList.toggle('has-att', att.length > 0 || folders.length > 0);
+  }
+  let ls = null;
+  async function browse(dir) {
+    ls = Object.assign({}, ls || {}, { loading: true });
+    renderPicker();
+    try { ls = await (await fetch('/api/ls?connection='+encodeURIComponent(ai.dataset.connection||'') + (dir ? '&dir=' + encodeURIComponent(dir) : ''), { cache: 'no-store' })).json(); } catch { ls = { error: 1 }; }
+    renderPicker();
+  }
+  function renderPicker() {
+    const p = $('picker');
+    if (p.hidden) return;
+    const l = ls || {};
+    const proj = new Set(l.proj || []);
+    p.innerHTML = l.error ? '<p class="status">没连上本机服务。</p>' :
+      '<div class="pk-bar"><button type="button" class="pk-btn" data-up' + (l.parent ? '' : ' disabled') + '>上一层</button><input class="pk-path" id="pk-path" value="' + esc(l.dir || '') + '" spellcheck="false" aria-label="文件夹路径"><button type="button" class="pk-btn" data-go>打开</button></div>' +
+      '<ul class="pk-dirs">' + (l.loading ? '<li class="pk-hint">读取中…</li>' : (l.dirs || []).length ? l.dirs.map((n) => '<li><button type="button" data-cd="' + esc(n) + '"><span>📁</span>' + esc(n) + (proj.has(n) ? '<em>项目</em>' : '') + '</button></li>').join('') : '<li class="pk-hint">这里没有子文件夹。</li>') + '</ul>' +
+      '<div class="pk-foot"><button type="button" class="pk-btn" data-close>收起</button><button type="button" class="pk-btn primary" data-pick' + (l.dir ? '' : ' disabled') + '>加这个文件夹</button></div>';
+  }
+  $('pick').addEventListener('click', () => {
+    const p = $('picker');
+    p.hidden = !p.hidden;
+    if (!p.hidden) { renderPicker(); if (!ls) browse(''); }
+  });
+  $('picker').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const l = ls || {};
+    if (b.hasAttribute('data-cd')) browse((l.dir || '').replace(/\/$/, '') + '/' + b.dataset.cd);
+    else if (b.hasAttribute('data-up') && l.parent) browse(l.parent);
+    else if (b.hasAttribute('data-go')) browse($('pk-path').value.trim());
+    else if (b.hasAttribute('data-close')) $('picker').hidden = true;
+    else if (b.hasAttribute('data-pick') && l.dir) {
+      if (l.dir === l.home) { say('整个家目录太大了，选具体的项目文件夹。'); return; }
+      if (!folders.includes(l.dir)) folders = folders.concat(l.dir).slice(-3);
+      $('picker').hidden = true;
+      renderAtt();
+      q.focus();
+    }
+  });
+  $('picker').addEventListener('keydown', (e) => { if (e.target.id === 'pk-path' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); browse(e.target.value.trim()); } });
+  $('att').addEventListener('click', (e) => {
+    if (busy) return;
+    const fx = e.target.closest('[data-fdel]');
+    if (fx) { folders = folders.filter((f) => f !== fx.dataset.fdel); renderAtt(); return; }
+    const x = e.target.closest('[data-att]');
+    if (!x) return;
+    const a = att.find((y) => y.id === x.dataset.att);
+    if (a) URL.revokeObjectURL(a.url);
+    att = att.filter((y) => y.id !== x.dataset.att);
+    renderAtt();
+  });
+  q.addEventListener('paste', (e) => {
+    const cd = e.clipboardData;
+    if (!cd || (cd.getData('text/plain') || '').trim()) return;
+    if (addImages(cd.files)) e.preventDefault();
+  });
+  $('new').addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); $('new').classList.add('drop'); } });
+  $('new').addEventListener('dragleave', () => $('new').classList.remove('drop'));
+  $('new').addEventListener('drop', (e) => {
+    $('new').classList.remove('drop');
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    if (!addImages(e.dataTransfer.files)) say('只能拖图片进来。');
+  });
+
+  // 写了一句话：开一个新项目，跳进去，让它回答这句话
+  let busy = false;
+  let opened = null;
+  async function start() {
+    const text = q.value.trim() || (att.length ? '看看这张图，给我讲讲。' : folders.length ? '给我讲讲这个项目：它是做什么的、怎么组织的、从哪里看起。' : '');
+    if (!text || busy) return;
+    if (mode === 'preview') { say('这是离线预览。打开「梯度下降」可以逐行推导、拖动图表，或看一次复述。'); return; }
+    if (ai.dataset.ready==='false') { ai.click(); return; }
+    const connection=ai.dataset.connection;
+    busy = true;
+    q.readOnly = $('go').disabled = $('pick').disabled = $('image-pick').disabled = true;
+    say('');
+    const body = JSON.stringify({ q: text, sources: folders, connection, images:att.length });
+    try {
+      if (opened?.body !== body) {
+        const r = await fetch('/api/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        const j = await r.json();
+        if (!r.ok || !j.slug) throw new Error(j.error || 'new');
+        opened = { body, slug:j.slug, uploaded:new Map() };
+      }
+      // 同一个问题重试时沿用已建的项目和已传的图片，不能缺图发问。
+      const paths = [];
+      for (const a of att) {
+        if (!opened.uploaded.has(a.id)) {
+          const u = await fetch('/' + encodeURIComponent(opened.slug) + '/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: await toBase64(await shrinkImage(a.file)) }) });
+          const k = await u.json().catch(() => ({}));
+          if (!u.ok || !k.path) throw new Error(k.error || 'upload');
+          opened.uploaded.set(a.id, k.path);
+        }
+        paths.push(opened.uploaded.get(a.id));
+      }
+      location.href = '/' + encodeURIComponent(opened.slug) + '/?ask=' + encodeURIComponent(text) + (connection?'&connection='+encodeURIComponent(connection):'') + (paths.length ? '&img=' + encodeURIComponent(paths.join(',')) : '');
+    } catch (e) {
+      if(e.message==='choose_model') ai.click();
+      say(e.message==='text_only'?'这个连接只支持文字，请切换 AI 或移除图片。':opened?.body === body ? '项目已创建，有图片没传成功。请重试或移除图片后再问。' : location.protocol === 'file:' ? '没连上本机服务。' : '没开成，再试一次。');
+      busy = false;
+      q.readOnly = $('go').disabled = $('pick').disabled = $('image-pick').disabled = false;
+    }
+  }
+
+  // 每隔几秒看一眼：新项目起好了标题就换上；页面代码改了，手上没在写就刷新
+  async function poll() {
+    if (mode === 'preview' || document.visibilityState === 'hidden' || location.protocol === 'file:') return;
+    try {
+      const r = await fetch('/api/home', { cache: 'no-store' });
+      const j = await r.json();
+      if (j.page !== data.page && !q.value.trim() && !busy && !att.length && !folders.length) { location.reload(); return; }
+      if (!data.course && JSON.stringify(data) === JSON.stringify(j)) return;
+      data = Object.assign(j, data.course ? { course: data.course } : {});
+      render();
+      if (!data.course) renderModels();
+    } catch { /* 服务暂时连不上，下一轮再试 */ }
+  }
+  setInterval(poll, 4000);
+})();
+</script>
+<!--connections-->
+</html>

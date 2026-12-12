@@ -1,0 +1,103 @@
+<dialog id="wc-layout" aria-labelledby="wc-layout-title">
+  <div class="wc-layout-body">
+    <header>
+      <h2 id="wc-layout-title">设置</h2>
+      <button id="wc-layout-close" type="button" aria-label="关闭设置"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="wc-layout-row"><strong>学习页布局</strong><button id="wc-auto" type="button">恢复自动</button></div>
+    <div id="wc-sample" aria-hidden="true">
+      <div><span>目录</span><i></i><i></i><i></i></div>
+      <div><span>正文</span><i></i><i></i><i></i></div>
+      <div><span>插问</span><i></i><i></i></div>
+    </div>
+    <label for="wc-left">左侧目录 <output id="wc-left-value" for="wc-left"></output></label>
+    <input id="wc-left" type="range" min="124" max="300" step="1">
+    <label for="wc-right">右侧插问 <output id="wc-right-value" for="wc-right"></output></label>
+    <input id="wc-right" type="range" min="196" max="380" step="1">
+    <p id="wc-layout-note" role="status"></p>
+  </div>
+</dialog>
+<script id="wc-layout-controller">
+(() => {
+  'use strict';
+  const el=id=>document.getElementById('wc-'+id);
+  const root=document.documentElement, dialog=el('layout'), button=el('settings');
+  const key='wc-reading-layout', sides=['left','right'];
+  const read=()=>{
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+  };
+  let prefs=read(), stored=true;
+  function apply() {
+    for (const side of sides) {
+      const input=el(side), value=prefs[side];
+      if (Number.isInteger(value) && value>=+input.min && value<=+input.max)
+        root.style.setProperty('--wc-'+side,value+'px');
+      else root.style.removeProperty('--wc-'+side);
+    }
+  }
+  function preview() {
+    const stream=document.getElementById('stream');
+    const width=stream?.clientWidth || Math.min(innerWidth,1440);
+    const grid=stream && getComputedStyle(stream);
+    const room=Math.max(660,width-(grid ? 2*(parseFloat(grid.columnGap)+parseFloat(grid.paddingLeft)) : 76));
+    const narrow=innerWidth<760;
+    const widths=sides.map((side,i)=>{
+      const input=el(side);
+      const manual=root.style.getPropertyValue('--wc-'+side);
+      const auto=i ? Math.min(280,Math.max(212,width*.21)) : Math.min(250,Math.max(140,width*.18));
+      input.value=manual ? parseInt(manual,10) : Math.round(auto);
+      const text=manual ? input.value+' px' : '自动';
+      el(side+'-value').textContent=text;
+      input.setAttribute('aria-valuetext',text);
+      return +input.value;
+    });
+    const left=Math.min(widths[0],room-536);
+    const right=Math.min(widths[1],room-left-340);
+    const middle=Math.min(780,room-left-right);
+    el('sample').style.gridTemplateColumns=[left,middle,right].map(w=>w+'fr').join(' ');
+    el('layout-note').textContent=!stored ? '当前窗口生效，无法保存到本机。' :
+      narrow ? '窗口较窄，目录从左侧打开。加宽窗口后会使用这些设置。' :
+      (left<widths[0] || right<widths[1]) ? '窗口较窄，已临时缩小侧栏，给正文留出空间。' :
+      '自动保存到这台设备，对所有项目生效。';
+  }
+  function save() {
+    apply();
+    try {
+      if (Object.keys(prefs).length) localStorage.setItem(key,JSON.stringify(prefs));
+      else localStorage.removeItem(key);
+      stored=true;
+    } catch { stored=false; }
+    preview();
+  }
+  apply();
+  for (const side of sides) el(side).addEventListener('input',()=>{
+    prefs={...prefs,[side]:+el(side).value};
+    save();
+  });
+  el('auto').addEventListener('click',()=>{prefs={};save();});
+  function position() {
+    const rect=button.getBoundingClientRect();
+    if (innerWidth>=600 && innerHeight>=500) {
+      dialog.style.setProperty('--layout-y',Math.min(rect.bottom+10,innerHeight-398)+'px');
+      dialog.style.setProperty('--layout-x',Math.max(12,innerWidth-rect.right)+'px');
+    }
+  }
+  button.addEventListener('click',()=>{
+    preview();
+    position();
+    dialog.showModal();
+    button.setAttribute('aria-expanded','true');
+  });
+  el('layout-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if (e.target===dialog) dialog.close();});
+  dialog.addEventListener('close',()=>button.setAttribute('aria-expanded','false'));
+  window.addEventListener('resize',()=>{if (dialog.open) {preview();position();}});
+  function restore() {
+    if (!stored) return;
+    prefs=read(); apply();
+    if (dialog.open) preview();
+  }
+  window.addEventListener('storage',e=>{if (e.key===key || e.key===null) restore();});
+  window.addEventListener('pageshow',restore);
+})();
+</script>

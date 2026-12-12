@@ -1,0 +1,7 @@
+{
+  "name": "wenchord",
+  "productName": "WenChord",
+  "desktopName": "wenchord.desktop",
+  "private": true,
+  "main": "main.cjs"
+}

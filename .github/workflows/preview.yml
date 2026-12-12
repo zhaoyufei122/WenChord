@@ -1,0 +1,57 @@
+name: WenChord v0.4.5 preview
+on:
+  push:
+    branches: [main]
+    paths: ['docs/releases/v0.4.5.md']
+  workflow_dispatch:
+
+permissions: {}
+concurrency: wenchord-preview-0.4.5
+
+jobs:
+  preview:
+    if: github.repository == 'zhaoyufei122/WenChord' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: v0.4.5
+      DIST: local/releases/v0.4.5/share
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: 准备打包工具和 Node.js
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils gcc libllvm18 desktop-file-utils dpkg-dev
+          node_archive=node-v22.23.2-linux-x64.tar.xz
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$node_archive" "https://nodejs.org/dist/v22.23.2/$node_archive"
+          echo "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307  $node_archive" | sha256sum -c -
+          tar -xJf "$node_archive" node-v22.23.2-linux-x64/bin/node
+          echo "$RUNNER_TEMP/node-v22.23.2-linux-x64/bin" >> "$GITHUB_PATH"
+      - name: 运行测试并检查两个平台的安装包
+        run: |
+          set -euo pipefail
+          test "v$(node -p 'require("./package.json").version')" = "$TAG"
+          node --test test/*.test.mjs
+          python3 -B packaging/release.py --runtime "$RUNNER_TEMP/node-v22.23.2-linux-x64.tar.xz"
+          python3 -B packaging/verify.py "$DIST"
+          (cd "$DIST" && sha256sum -c SHA256SUMS)
+      - name: 发布预览版并回读校验
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+            --title "问弦 WenChord $TAG · 预览版" --notes-file "docs/releases/$TAG.md" \
+            "$DIST/WenChord-0.4.5-Windows-x64.exe" "$DIST/WenChord-0.4.5-Linux-amd64.deb" "$DIST/SHA256SUMS"
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
+          gh release download "$TAG" --dir "$RUNNER_TEMP/published"
+          cmp "$DIST/SHA256SUMS" "$RUNNER_TEMP/published/SHA256SUMS"
+          (cd "$RUNNER_TEMP/published" && sha256sum -c SHA256SUMS)
+          gh release view "$TAG" --json tagName,url,isPrerelease,assets --jq '{tagName,url,isPrerelease,files:[.assets[].name]}'

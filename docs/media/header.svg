@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 238" width="1200" height="238" role="img" aria-labelledby="name about">
+  <title id="name">问弦 WenChord</title>
+  <desc id="about">一步步看懂，再用自己的话讲出来。右侧是一条经过三个节点的蓝色曲线。</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".55">
+      <stop stop-color="#f6faff"/>
+      <stop offset=".62" stop-color="#e6f2ff"/>
+      <stop offset="1" stop-color="#d3e8ff"/>
+    </linearGradient>
+    <linearGradient id="chord">
+      <stop offset=".12" stop-color="#a4ceff" stop-opacity="0"/>
+      <stop offset=".32" stop-color="#579cf7"/>
+      <stop offset=".64" stop-color="#245cc4"/>
+      <stop offset="1" stop-color="#72b9ff"/>
+    </linearGradient>
+    <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.75" fill="#5994dc" opacity=".28"/>
+    </pattern>
+    <clipPath id="panel"><rect width="1200" height="238" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#panel)">
+    <rect width="1200" height="238" fill="url(#sky)"/>
+    <rect x="739" width="474" height="238" fill="url(#dots)"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M700 130C745 118 798 14 855 72S947 251 1040 159S1134 1 1241 114" stroke="#fff" stroke-width="3" opacity=".86"/>
+      <path d="M694 160C752 143 759 39 834 100S942 230 1015 161S1110 7 1240 116" stroke="#7eb7f0" stroke-opacity=".55" stroke-width="2"/>
+      <path d="M690 153C765 136 760 61 831 61S897 177 971 177S1065 37 1157 37Q1194 37 1225 76" stroke="url(#chord)" stroke-width="6.5"/>
+      <path d="M831 87V178H944M997 177H1108V79" stroke="#517fc0" stroke-width="2" stroke-dasharray="4 8" opacity=".55"/>
+    </g>
+    <circle cx="831" cy="61" r="31" fill="#70a5ed" opacity=".2"/>
+    <circle cx="831" cy="61" r="13" fill="#3976dc" stroke="white" stroke-width="5"/>
+    <circle cx="971" cy="177" r="35" fill="#ffbd73" opacity=".27"/>
+    <circle cx="971" cy="177" r="18" fill="#ffac59" stroke="white" stroke-width="6"/>
+    <circle cx="1108" cy="51" r="24" fill="#639efe" opacity=".2"/>
+    <circle cx="1108" cy="51" r="11" fill="#3771d3" stroke="white" stroke-width="4"/>
+    <g transform="translate(48 55)">
+      <rect x="12" y="12" width="104" height="104" rx="29" fill="#245cc4"/>
+      <path d="M28 47C32 72 33 87 44 87S56 52 64 52 72 87 83 87 96 63 101 41" fill="none" stroke="#eaf5ff" stroke-width="10.5" stroke-linecap="round"/>
+      <circle cx="64" cy="51" r="12.5" fill="#245cc4"/>
+      <circle cx="64" cy="51" r="8.5" fill="#ffbd73"/>
+    </g>
+    <g font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">
+      <text x="198" y="112" font-weight="800" font-size="64" fill="#102c51">问弦</text>
+      <text x="349" y="111" font-family="Lato,'Segoe UI',Helvetica,Arial,sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#245cc4">WenChord</text>
+      <text x="200" y="171" font-size="31" font-weight="500" fill="#304f79">一步步看懂，再用自己的话讲出来。</text>
+    </g>
+  </g>
+</svg>

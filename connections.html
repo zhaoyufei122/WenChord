@@ -1,0 +1,231 @@
+<dialog id="wc-ai" aria-labelledby="wc-title">
+  <div class="wc-surface">
+    <div class="wc-head">
+      <button type="button" id="wc-back" aria-label="返回 AI 列表" hidden><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+      <h2 id="wc-title">切换 AI</h2>
+      <button type="button" id="wc-close" aria-label="关闭"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="wc-copy" id="wc-copy">从下一问开始使用，正在回答的问题不受影响。</p>
+    <div id="wc-options" role="group" aria-label="可选择的 AI"></div>
+    <form id="wc-form" autocomplete="off" hidden>
+    <div id="wc-api" hidden>
+      <label>服务地址<input type="url" id="wc-url" required maxlength="1024" placeholder="https://api.openai.com/v1" spellcheck="false"></label>
+      <div class="wc-two">
+        <label>模型 ID<input id="wc-model" required placeholder="服务商提供的模型名" maxlength="160" spellcheck="false"></label>
+        <label>备注名 <small>可选</small><input id="wc-name" placeholder="例如 数学导师" maxlength="48"></label>
+      </div>
+    </div>
+    <label id="wc-secret" hidden>API Key<input type="password" id="wc-key" autocomplete="off" maxlength="4096" spellcheck="false" placeholder="免密的本地模型可留空"></label>
+    <p id="wc-hint"></p>
+    <small>提问会发送相关问答与学习档案。测试只发送一条短消息，可能消耗额度。</small>
+    <div class="wc-actions">
+      <button type="button" id="wc-remove" hidden>移除连接</button>
+      <button type="button" id="wc-test" title="只发送一条短测试，可能产生费用">测试连接</button>
+      <button type="submit" id="wc-use">使用这个 AI</button>
+    </div>
+  </form>
+    <p id="wc-message" role="status" aria-live="polite"></p>
+    <div class="wc-foot" id="wc-foot"><span id="wc-version">问弦</span><a href="/_demo/" target="_blank" rel="noopener">先试一节示例课 ↗</a><button type="button" id="wc-exit">退出问弦</button></div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const $=id=>document.getElementById('wc-'+id);
+  const button=document.querySelector('button.vl-model'), dialog=$('ai');
+  const newApi={id:'add',label:'添加 API',kind:'compatible',ready:true};
+  let selected, busy=false, welcome=false, generation=0;
+  const icons={
+    claude:'M5 6h14v10H9l-4 4zM9 10h6M9 13h3',
+    codex:'m5 6 6 6-6 6m8 0h6',
+    script:'m8 6-5 6 5 6m8-12 5 6-5 6M14 4l-4 16',
+    compatible:'M12 3v4m0 10v4M3 12h4m10 0h4M7 7h10v10H7zM10 10h4v4h-4z',
+    add:'M12 5v14M5 12h14',tick:'m5 12 4 4 10-10',
+    more:'M4 12h1m6 0h1m6 0h1',next:'m9 6 6 6-6 6',
+  };
+  function icon(kind) {
+    const mark=document.createElement('i');
+    mark.className='wc-symbol wc-'+kind;
+    mark.innerHTML='<svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[kind]+'"/></svg>';
+    return mark;
+  }
+  function position() {
+    const rect=button.getBoundingClientRect();
+    const anchored=!welcome && innerWidth>=600 && rect.right>=400 && innerHeight-rect.bottom>480;
+    dialog.dataset.anchored=String(anchored);
+    dialog.style.setProperty('--wc-x',Math.max(14,innerWidth-rect.right)+'px');
+    dialog.style.setProperty('--wc-y',(rect.bottom+10)+'px');
+  }
+  function message(text='',type='') {
+    $('message').dataset.state=type;
+    $('message').textContent=text;
+  }
+  function screen(detail) {
+    const add=selected===newApi;
+    $('title').textContent=detail?(add?'添加 API':selected.label):welcome?'选择你的 AI':'切换 AI';
+    $('copy').textContent=welcome?'用已有账号或自己的 API 开始学习。':'从下一问开始使用，正在回答的问题不受影响。';
+    $('back').hidden=$('form').hidden=!detail;
+    $('copy').hidden=$('options').hidden=$('foot').hidden=detail;
+    $('exit').textContent='退出问弦';
+    $('key').value='';
+    message();
+    dialog.scrollTop=0;
+  }
+  function pick(item) {
+    if(busy)return;
+    selected=item;
+    screen(true);
+    const add=item===newApi, key=add || item.editable;
+    $('api').hidden=!add;
+    $('secret').hidden=!key;
+    $('url').disabled=$('model').disabled=!add;
+    $('key').required=!!item.editable && !item.ready;
+    $('key').placeholder=add?'本机免密接口可留空':item.ready?'留空沿用当前密钥':'请重新输入此连接的密钥';
+    $('remove').hidden=!item.editable;
+    $('remove').textContent='移除连接';
+    $('use').disabled=$('test').disabled=!item.ready&&!item.editable;
+    $('use').textContent=add?'添加并使用':'使用此连接';
+    $('hint').textContent=add?
+      '支持 Chat Completions。密钥仅保留到服务退出。':
+      item.kind==='compatible'?[item.address,item.model,item.editable?'密钥仅保留到服务退出':'来自本机设置'].join(' · '):
+      item.kind==='script'?'使用本机设置中指定的脚本，仅传文字。':
+      (item.ready?'已找到客户端。':'未找到客户端，请先安装、登录并重启问弦。')+
+      '使用你在 '+item.label+' 客户端登录的账号。'+(item.files?'可以使用项目资料。':'此版本支持文字提问。');
+    (add?$('url'):key?$('key'):$('back')).focus();
+  }
+  function back() {
+    if(busy)return;
+    screen(false);
+    $('options').querySelector('[data-id="'+CSS.escape(selected.id)+'"]')?.focus();
+  }
+  function option(item) {
+    const row=document.createElement('div'), choose=document.createElement('button');
+    const active=item.ready && item.id===button.dataset.connection;
+    const add=item===newApi;
+    row.className='wc-row';
+    choose.type='button';
+    choose.dataset.id=item.id;
+    choose.className='wc-choose';
+    choose.setAttribute('aria-pressed',String(active));
+    const name=document.createElement('b'),desc=document.createElement('small'),text=document.createElement('span');
+    name.textContent=item.label;
+    desc.textContent=add?'云端接口或本机模型':!item.ready?(item.editable?'需要密钥':'未安装'):
+      item.kind==='compatible'?item.model+' · '+item.address:item.kind==='script'?'本机脚本':item.files?'已安装 · 可用项目资料':'已安装 · 文字提问';
+    text.append(name,desc);
+    choose.append(icon(add?'add':item.kind),text);
+    if(active)choose.append(icon('tick'));
+    else if(add || !item.ready)choose.append(icon('next'));
+    choose.addEventListener('click',()=>{
+      if(busy)return;
+      if(add || !item.ready) return pick(item);
+      if(active) return dialog.close();
+      selected=item;
+      apply(false);
+    });
+    row.append(choose);
+    if(!add && item.ready){
+      const more=document.createElement('button');
+      more.type='button';more.className='wc-more';
+      more.title='管理 '+item.label;
+      more.setAttribute('aria-label',more.title);
+      more.append(icon('more'));
+      more.addEventListener('click',()=>pick(item));
+      row.append(more);
+    }
+    return row;
+  }
+  async function open(first=false) {
+    if(dialog.open || busy) return;
+    const request=++generation;
+    welcome=first;
+    position();
+    screen(false);
+    $('options').textContent='正在读取本机连接…';
+    dialog.showModal();
+    button.setAttribute('aria-expanded','true');
+    try {
+      const response=await fetch('/api/connections',{cache:'no-store'});
+      if(!response.ok) throw new Error();
+      const data=await response.json();
+      if (!dialog.open || generation!==request) return;
+      $('version').textContent='v'+data.version;
+      const available=data.items.filter(x=>x.ready || x.editable);
+      const rest=data.items.filter(x=>!x.ready&&!x.editable);
+      $('options').replaceChildren(...[...available,...rest,newApi].map(option));
+      if(first) $('options').querySelector('.wc-choose')?.focus();
+    } catch { if(request===generation) $('options').textContent='无法读取连接，请重新启动问弦。'; }
+  }
+  async function apply(test,remove=false) {
+    if(busy || (!$('form').hidden && !remove && !$('form').reportValidity())) return;
+    if(remove && $('remove').textContent!=='确定移除') { $('remove').textContent='确定移除';return; }
+    const form=selected===newApi?{action:'add',model:$('model').value,baseUrl:$('url').value,label:$('name').value}:
+      {action:remove?'remove':'select',id:selected.id};
+    if (!$('form').hidden && !remove && !$('secret').hidden) form.key=$('key').value;
+    busy=true;
+    dialog.setAttribute('aria-busy','true');
+    $('test').disabled=$('use').disabled=$('remove').disabled=true;
+    message(test?'正在测试连接…':'正在切换…','loading');
+    try {
+      const r=await fetch('/api/connections',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,test})});
+      const data=await r.json();
+      if (!r.ok) throw new Error(data.message||'连接设置无效，请检查输入。');
+      if(test) {
+        const errors={session_expired:'请先登录客户端或检查密钥。',network:'请检查服务地址和网络。',rate_limited:'已达到服务限额。',cancelled:'测试超时，请稍后重试。'};
+        message(data.ok?'连接成功，可以开始学习。':errors[data.error]||'请检查登录状态、模型名和服务地址。',data.ok?'ok':'error');
+        return;
+      }
+      const {ui,spec}=data;
+      button.dataset.connection=ui.id;
+      button.dataset.mode=ui.files?'files':'chat';
+      button.dataset.ready=String(ui.ready);
+      button.title='选择 AI · '+ui.label;
+      button.textContent=ui.ready?ui.label:'连接 AI';
+      window.dispatchEvent(new CustomEvent('wc-connection',{detail:{ui,spec}}));
+      $('form').reset();
+      dialog.close();
+    } catch(e) { message(e instanceof TypeError?'无法连接本机服务。':e.message,'error'); }
+    finally { busy=false; dialog.setAttribute('aria-busy','false'); $('test').disabled=$('use').disabled=$('remove').disabled=false; }
+  }
+  button.addEventListener('click',()=>open());
+  $('back').addEventListener('click',back);
+  $('close').addEventListener('click',()=>{if(!busy)dialog.close();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog && !busy)dialog.close();});
+  dialog.addEventListener('cancel',e=>{
+    if(busy || !$('form').hidden)e.preventDefault();
+    if(!busy && !$('form').hidden)back();
+  });
+  dialog.addEventListener('close',()=>{generation++;$('key').value='';button.setAttribute('aria-expanded','false');});
+  dialog.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if (busy || $('options').hidden || !['ArrowDown','ArrowUp'].includes(e.key)) return;
+    const rows=[...$('options').querySelectorAll('.wc-choose')];
+    if(!rows.length)return;
+    const i=rows.indexOf(document.activeElement);
+    const direction=e.key==='ArrowDown'?1:-1;
+    const next=i<0?(direction===1?0:rows.length-1):(i+direction+rows.length)%rows.length;
+    rows[next].focus();
+    e.preventDefault();
+  });
+  window.addEventListener('resize',()=>{if(dialog.open)position();});
+  $('exit').addEventListener('click',async()=>{
+    if(busy)return;
+    if($('exit').textContent!=='确认退出'){
+      $('exit').textContent='确认退出';
+      $('message').textContent='将关闭本机服务并清除本次输入的密钥。已保存的学习记录会保留。';
+      return;
+    }
+    try {
+      const r=await fetch('/api/exit',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      if(!r.ok) { $('message').textContent='还有任务在进行，请等它完成或单独停止。'; return; }
+      $('key').value='';
+      $('title').textContent='问弦已退出';
+      dialog.querySelector('.wc-copy').textContent='现在可以关闭此页。再次学习时，请重新打开问弦。';
+      $('form').hidden=$('options').hidden=$('close').hidden=dialog.querySelector('.wc-foot').hidden=true;
+      busy=true;
+    } catch { $('message').textContent='本机服务未连接。'; }
+  });
+  $('test').addEventListener('click',()=>apply(true));
+  $('remove').addEventListener('click',()=>apply(false,true));
+  $('form').addEventListener('submit',e=>{e.preventDefault();apply(false);});
+  if(button.dataset.ready==='false' && location.pathname==='/') open(true);
+})();
+</script>
