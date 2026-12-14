@@ -401,6 +401,28 @@ test('档案可以展开超过四条的复习列表',()=>{
   element('due-more').handlers.click();
   assert.match(element('due').innerHTML,/review-n5/);
 });
+test('收起推导后备注跟着算式，滚动不会把它推到后面的问答旁',()=>{
+  const {element,ctx}=exercise(renderTopic('',{title:'推导'},ui),[],'window.layoutRail=layoutRail;');
+  const card=element('example-card'), rail=element('rail');
+  card.dataset.t='note';
+  card.offsetHeight=120;
+  rail.querySelectorAll=()=>[card];
+  ctx.getComputedStyle=()=>({position:'absolute'});
+  let scroll=1800, open=false;
+  const formula={getClientRects:()=>[{}],getBoundingClientRect:()=>({top:300-scroll})};
+  const line={parentElement:formula,getClientRects:()=>open?[{}]:[],
+    getBoundingClientRect:()=>({top:open?460-scroll:0})};
+  element('main').querySelector=()=>line;
+  rail.getBoundingClientRect=()=>({top:-scroll});
+  ctx.layoutRail();
+  assert.equal(card.style.top,'292px');
+  scroll+=600;
+  ctx.layoutRail();
+  assert.equal(card.style.top,'292px');
+  open=true;
+  ctx.layoutRail();
+  assert.equal(card.style.top,'452px');
+});
 test('过程图翻页只推进阅读，主动点问号才引用当时的一步',()=>{
   const qa={id:'story',q:'花怎么生长',blocks:[{t:'view',kind:'steps',title:'萌芽',steps:[{md:'吸水'},{md:'伸出幼根'}]}]};
   const {element,ctx}=exercise(renderTopic('',{title:'花园'},ui),[qa],`

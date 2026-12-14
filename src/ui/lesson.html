@@ -2527,7 +2527,9 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     // 宽窗口里问答区是放大的（见 --z）：量出来的位置是放大后的，卡片的 top 要按没放大的写
     const z = rail.currentCSSZoom || 1;
     const items = cards.map((c) => {
-      const a = main.querySelector('.cm[data-t="' + CSS.escape(c.dataset.t) + '"]') || main.querySelector('.qa[data-qa="' + CSS.escape(c.dataset.qa) + '"]');
+      let a = main.querySelector('.cm[data-t="' + CSS.escape(c.dataset.t) + '"]') || main.querySelector('.qa[data-qa="' + CSS.escape(c.dataset.qa) + '"]');
+      // 收起的推导行没有坐标，先对齐到仍可见的算式，展开后再对齐原句。
+      while (a && a !== main && !a.getClientRects().length) a = a.parentElement;
       return { c, want: a ? (a.getBoundingClientRect().top - base) / z - 8 : 0, h: c.offsetHeight };
     }).sort((x, y) => x.want - y.want);
     const pos = items.map((x) => x.want);
