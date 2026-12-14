@@ -909,16 +909,16 @@ const file = path.join(tmp, 'index.html');
 fs.writeFileSync(file, pageHtml.replace('<div class="app"', () => probe + '\n<div class="app"').replace(/<\/html>\s*$/, () => runner + '\n</html>\n'));
 
 let total = 0;
-// 验证装饰不再捕获点击和焦点，项目过滤不触发换图。
+// 用虚拟目录验证搜索不会换图，打开文件夹也不会让插画盖住列表。
 const homeFile=path.join(tmp,'home.html');
 const home=renderHome({topics:[
   {slug:'one',title:'控制',count:1,illustration:'robotics'},
   {slug:'two',title:'测向',count:1,illustration:'doa'}
-]}, {preview:true,label:'离线检查'});
+]}, {files:true,label:'离线检查'});
 fs.writeFileSync(homeFile,home.replace('<title>',()=>'<base href="'+pathToFileURL(APP_ROOT+'/').href+'"><title>')
   .replaceAll('"/_vendor/', '"vendor/').replace('</html>',`
 <script>
-window.addEventListener('load',()=>{
+window.addEventListener('load',async ()=>{
   const art=document.getElementById('topic-art');
   if(!art || art.hidden || !art.naturalWidth || art.tabIndex>=0 || art.closest('a') || art.alt) return;
   const src=art.src;
@@ -929,13 +929,38 @@ window.addEventListener('load',()=>{
   input.value='测向'; input.dispatchEvent(new Event('input'));
   if(art.src!==src) return;
   document.body.dataset.wcArt='pass';
+  await document.fonts.ready;
+  const before=art.getBoundingClientRect();
+  const longName='Project_with_a_long_name_'.repeat(4);
+  const dirs=[longName,...Array.from({length:40},(_,i)=>'Project '+i)];
+  window.fetch=async ()=>({json:()=>({dir:'/demo/'+longName,dirs,proj:[longName]})});
+  document.getElementById('pick').click();
+  await new Promise(resolve=>setTimeout(resolve,0));
+  const panel=document.getElementById('picker');
+  const row=panel.querySelector('[data-cd]');
+  const badge=row?.querySelector('em');
+  if(panel.hidden || !badge || row.title!==longName || !before.width) return;
+  const after=art.getBoundingClientRect();
+  if(after.bottom>panel.getBoundingClientRect().top) return;
+  if((innerWidth>680)!==(after.width>0)) return;
+  if(after.width && Math.abs(after.top-before.top)>1) return;
+  if(row.scrollWidth>row.clientWidth+1 || badge.getBoundingClientRect().right>row.getBoundingClientRect().right) return;
+  panel.querySelector('[data-pick]').click();
+  const remove=document.querySelector('[data-fdel]');
+  if(!panel.hidden || !art.getBoundingClientRect().width || !remove ||
+     remove.getBoundingClientRect().right>document.getElementById('att').getBoundingClientRect().right) return;
+  remove.click();
+  if(document.getElementById('att').hidden) document.body.dataset.wcFolders='pass';
 });
 </script></html>`));
-try {
-  const result=execFileSync(chrome,['--headless=new','--disable-gpu','--no-first-run','--dump-dom',pathToFileURL(homeFile).href],
-    {encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:30000});
-  if(!result.includes('data-wc-art="pass"')) { console.error('首页插画加载失败或被搜索改变。'); total++; }
-} catch { console.error('首页配图检查：Chrome 没跑完。'); total++; }
+for(const size of ['1200,753','390,844']) {
+  try {
+    const result=execFileSync(chrome,['--headless=new','--disable-gpu','--no-first-run',`--window-size=${size}`,'--virtual-time-budget=2000','--dump-dom',pathToFileURL(homeFile).href],
+      {encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:30000});
+    if(!result.includes('data-wc-art="pass"')) { console.error(`首页（${size}）插画加载失败或被搜索改变。`); total++; }
+    else if(!result.includes('data-wc-folders="pass"')) { console.error(`首页（${size}）插画遮挡文件夹或长目录名挤出控件。`); total++; }
+  } catch { console.error(`首页（${size}）配图检查：Chrome 没跑完。`); total++; }
+}
 for (const [label, size] of [['宽屏', '1500,900'], ['带插问', '1366,850'], ['中等窗口', '1143,1000'], ['桌面最窄', '760,840'], ['大屏', '2048,1100'], ['手机', '390,844']]) {
   let dom = '';
   try {

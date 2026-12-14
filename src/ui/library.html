@@ -12,17 +12,19 @@ body { min-height: 100vh; color: var(--ink); font: 15px/1.6 var(--f-body); -webk
 button, textarea { font: inherit; color: inherit; }
 /* 学习空间 */
 .home { max-width:1160px; margin:auto; padding:32px 32px 80px; }
-.hero { position:relative; isolation:isolate; border-radius:24px; padding:36px 42px 38px; background:var(--hero); }
+.hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); border-radius:24px; padding:36px 42px 38px; background:var(--hero); }
 .hero::before { content:''; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(var(--line-art) .85px,transparent 1px) 0 0/17px 17px; mask-image:linear-gradient(90deg, transparent 48%,#000); opacity:.19; z-index:-1; }
+/* 首行高度由提问区决定，文件夹和提示各占下方一整行。 */
+.intro { grid-area:1 / 1; }
+.picker, #status { grid-column:1 / -1; min-width:0; }
 .topic-art {
-  position:absolute; right:2.4%; top:50%; transform:translateY(-50%); width:36.5%; height:86%;
+  grid-area:1 / 2; justify-self:end; contain:size; width:96%; height:100%;
   pointer-events:none; user-select:none; display:block; object-fit:contain; object-position:center;
 }
 @media (prefers-reduced-motion:no-preference) {
   .topic-art { animation:art-enter .45s ease-out; }
   @keyframes art-enter { from { opacity:0; } }
 }
-.intro { width:60%; }
 h1 { font:720 clamp(26px,2.4vw,34px)/1.35 var(--f-display); margin:0 0 22px; letter-spacing:-.03em; }
 .ask-row { display:grid; grid-template-columns:1fr auto; gap:10px; padding:17px 16px 12px 20px; border:1px solid color-mix(in srgb,var(--accent) 12%,var(--sheet)); border-radius:18px; background:var(--sheet); box-shadow:0 5px 18px -9px #23488422; transition:border-color .18s,box-shadow .18s; }
 .ask-row:focus-within { border-color:color-mix(in srgb,var(--accent) 50%,var(--sheet)); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 9%,transparent),var(--shadow-lg); }
@@ -110,12 +112,14 @@ h1 { font:720 clamp(26px,2.4vw,34px)/1.35 var(--f-display); margin:0 0 22px; let
 .pk-btn:disabled { opacity: .45; cursor: default; }
 .pk-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: var(--accent-ink); }
 .pk-dirs { list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow: auto; border: 1px solid var(--rule); border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px; }
-.pk-dirs button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 7px 10px; border-radius: 8px; text-align: left; font: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pk-dirs li { min-width: 0; }
+.pk-dirs button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 7px 10px; border-radius: 8px; text-align: left; font: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.folder-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pk-dirs button:hover { background: var(--accent-soft); color: var(--accent); }
 .pk-dirs em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 7px; }
 .pk-hint { padding: 10px; color: var(--ink-3); font-size: 13px; }
-.att-f { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule)); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 600; align-self: center; }
-.att-fx { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 15px; cursor: pointer; }
+.att-f { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 34px; padding: 0 6px 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule)); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 600; align-self: center; }
+.att-fx { flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 15px; cursor: pointer; }
 .att-fx:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 /* 贴进来的图：输入框上面一排小图，右上角一个 × 去掉 */
 .att { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 4px 10px; }
@@ -130,11 +134,9 @@ h1 { font:720 clamp(26px,2.4vw,34px)/1.35 var(--f-display); margin:0 0 22px; let
 }
 @media(max-width:680px) {
   .home { padding:16px 14px 56px; }
-  .hero { padding:22px 15px 15px; border-radius:18px; }
-  .topic-art { position:relative; width:min(72%,220px); height:auto; aspect-ratio:18/11; margin:8px auto 0; top:auto; right:auto; transform:none; }
-  .hero { display:flex; flex-direction:column; }
-  .intro { order:-1; }
-  .intro { width:100%; }
+  .hero { grid-template-columns:minmax(0,1fr); padding:22px 15px 15px; border-radius:18px; }
+  .topic-art { grid-area:2 / 1; justify-self:center; width:min(72%,220px); height:auto; aspect-ratio:18/11; margin-top:8px; }
+  .hero:has(.picker:not([hidden])) .topic-art { display:none; }
   h1 { font-size:clamp(20px,5.6vw,26px); }
   .ask-row { padding:14px 12px 10px; border-radius:14px; }
   #q { font-size:16px; }
@@ -462,7 +464,7 @@ h1 { font:720 clamp(26px,2.4vw,34px)/1.35 var(--f-display); margin:0 0 22px; let
   const baseName = p => String(p || '').split(/[\\/]/).filter(Boolean).pop() || p;
   function renderAtt() {
     $('att').hidden = !att.length && !folders.length;
-    $('att').innerHTML = folders.map((f) => '<span class="att-f" title="' + esc(f) + '">📁 ' + esc(baseName(f)) + '<button type="button" class="att-fx" data-fdel="' + esc(f) + '" aria-label="去掉这个文件夹">×</button></span>').join('') +
+    $('att').innerHTML = folders.map((f) => '<span class="att-f" title="' + esc(f) + '">📁<span class="folder-name">' + esc(baseName(f)) + '</span><button type="button" class="att-fx" data-fdel="' + esc(f) + '" aria-label="去掉这个文件夹">×</button></span>').join('') +
       att.map((a) => '<span class="att-i"><img src="' + esc(a.url) + '" alt="贴进来的图"><button type="button" class="att-x" data-att="' + esc(a.id) + '" title="去掉这张图" aria-label="去掉这张图">×</button></span>').join('');
     $('new').classList.toggle('has-att', att.length > 0 || folders.length > 0);
   }
@@ -480,7 +482,7 @@ h1 { font:720 clamp(26px,2.4vw,34px)/1.35 var(--f-display); margin:0 0 22px; let
     const proj = new Set(l.proj || []);
     p.innerHTML = l.error ? '<p class="status">没连上本机服务。</p>' :
       '<div class="pk-bar"><button type="button" class="pk-btn" data-up' + (l.parent ? '' : ' disabled') + '>上一层</button><input class="pk-path" id="pk-path" value="' + esc(l.dir || '') + '" spellcheck="false" aria-label="文件夹路径"><button type="button" class="pk-btn" data-go>打开</button></div>' +
-      '<ul class="pk-dirs">' + (l.loading ? '<li class="pk-hint">读取中…</li>' : (l.dirs || []).length ? l.dirs.map((n) => '<li><button type="button" data-cd="' + esc(n) + '"><span>📁</span>' + esc(n) + (proj.has(n) ? '<em>项目</em>' : '') + '</button></li>').join('') : '<li class="pk-hint">这里没有子文件夹。</li>') + '</ul>' +
+      '<ul class="pk-dirs">' + (l.loading ? '<li class="pk-hint">读取中…</li>' : (l.dirs || []).length ? l.dirs.map((n) => '<li><button type="button" data-cd="' + esc(n) + '" title="' + esc(n) + '"><span>📁</span><span class="folder-name">' + esc(n) + '</span>' + (proj.has(n) ? '<em>项目</em>' : '') + '</button></li>').join('') : '<li class="pk-hint">这里没有子文件夹。</li>') + '</ul>' +
       '<div class="pk-foot"><button type="button" class="pk-btn" data-close>收起</button><button type="button" class="pk-btn primary" data-pick' + (l.dir ? '' : ' disabled') + '>加这个文件夹</button></div>';
   }
   $('pick').addEventListener('click', () => {
