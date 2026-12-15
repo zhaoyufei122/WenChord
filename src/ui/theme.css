@@ -41,44 +41,44 @@ button, input, textarea { font-family:inherit; }
 button, a { -webkit-tap-highlight-color:transparent; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 ::selection { background:var(--sel); }
-.vl-nav, body .app > .top { background:transparent; border:0; }
-.vl-nav > div { max-width:1160px; display:flex; align-items:center; margin:auto; padding:0 32px; height:72px; gap:50px; }
-.vl-brand, .vl-nav a { text-decoration:none; color:var(--ink); }
-.vl-brand { display:inline-flex; flex:none; align-items:center; gap:10px; font:730 20px/1.2 var(--f-body); letter-spacing:-.7px; }
-.vl-brand span { letter-spacing:.02em; }
-.vl-brand b { font:650 .95em/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif; letter-spacing:-.05em; margin-left:2px; }
-.vl-mark { width:34px; height:34px; }
-.vl-nav nav { display:flex; align-items:stretch; height:100%; gap:30px; }
-.vl-nav nav a { display:grid; align-items:center; position:relative; font-size:14px; font-weight:550; color:var(--ink-2); }
-.vl-nav nav a[aria-current], .vl-nav nav a:hover { color:var(--accent); }
-.vl-nav nav [aria-current]::after { content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:4px 4px 0 0; background:currentColor; }
-.vl-model { color:var(--ink-2); font-size:12.5px; font-weight:500; margin-left:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:235px; }
-.vl-model::before { content:""; display:inline-block; vertical-align:2px; width:6px; height:6px; border-radius:100%; background:var(--accent); margin-right:8px; }
-.vl-model[data-mode=preview]::before { background:#eba240; }
-.vl-icon { flex:none; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.wc-nav, body .app > .top { background:transparent; border:0; }
+.wc-nav > div { max-width:1160px; display:flex; align-items:center; margin:auto; padding:0 32px; height:72px; gap:50px; }
+.wc-brand, .wc-nav a { text-decoration:none; color:var(--ink); }
+.wc-brand { display:inline-flex; flex:none; align-items:center; gap:10px; font:730 20px/1.2 var(--f-body); letter-spacing:-.7px; }
+.wc-brand span { letter-spacing:.02em; }
+.wc-brand b { font:650 .95em/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif; letter-spacing:-.05em; margin-left:2px; }
+.wc-mark { width:34px; height:34px; }
+.wc-nav nav { display:flex; align-items:stretch; height:100%; gap:30px; }
+.wc-nav nav a { display:grid; align-items:center; position:relative; font-size:14px; font-weight:550; color:var(--ink-2); }
+.wc-nav nav a[aria-current], .wc-nav nav a:hover { color:var(--accent); }
+.wc-nav nav [aria-current]::after { content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:4px 4px 0 0; background:currentColor; }
+.wc-model { color:var(--ink-2); font-size:12.5px; font-weight:500; margin-left:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:235px; }
+.wc-model::before { content:""; display:inline-block; vertical-align:2px; width:6px; height:6px; border-radius:100%; background:var(--accent); margin-right:8px; }
+.wc-model[data-mode=preview]::before { background:#eba240; }
+.wc-icon { flex:none; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 @media(max-width:760px) {
-  .vl-nav > div { height:60px; gap:20px; padding:0 16px; }
-  .vl-brand { font-size:17px; gap:7px; }
-  .vl-mark { width:29px; height:29px; }
-  .vl-nav nav { gap:16px; }
-  .vl-nav nav a { font-size:13px; }
-  .vl-nav .vl-model { max-width:120px; font-size:11px; }
+  .wc-nav > div { height:60px; gap:20px; padding:0 16px; }
+  .wc-brand { font-size:17px; gap:7px; }
+  .wc-mark { width:29px; height:29px; }
+  .wc-nav nav { gap:16px; }
+  .wc-nav nav a { font-size:13px; }
+  .wc-nav .wc-model { max-width:120px; font-size:11px; }
 }
 @media(max-width:570px) {
-  .vl-nav .vl-brand b { display:none; }
-  .vl-nav > div { gap:14px; }
-  .vl-nav nav { flex:none; gap:12px; }
+  .wc-nav .wc-brand b { display:none; }
+  .wc-nav > div { gap:14px; }
+  .wc-nav nav { flex:none; gap:12px; }
 }
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
 
 /* 连接面板从模型按钮下方展开。首选项与窄窗口使用居中的布局。 */
-button.vl-model { border:1px solid var(--rule); border-radius:20px; padding:7px 12px; cursor:pointer; background:var(--sheet); font:550 13px/1.35 var(--f-body); color:var(--ink-2); transition:color .16s,background .16s,box-shadow .16s; }
-button.vl-model:is(:hover,[data-ready=false],[aria-expanded=true]) { color:var(--accent); background:var(--accent-soft); border-color:transparent; }
-button.vl-model[data-ready=true]::before { background:var(--l4); }
-button.vl-model::after { content:""; display:inline-block; margin:0 2px 3px 10px; width:5px; height:5px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); transition:transform .2s; }
-button.vl-model[aria-expanded=true]::after { transform:translateY(2px) rotate(225deg); }
+button.wc-model { border:1px solid var(--rule); border-radius:20px; padding:7px 12px; cursor:pointer; background:var(--sheet); font:550 13px/1.35 var(--f-body); color:var(--ink-2); transition:color .16s,background .16s,box-shadow .16s; }
+button.wc-model:is(:hover,[data-ready=false],[aria-expanded=true]) { color:var(--accent); background:var(--accent-soft); border-color:transparent; }
+button.wc-model[data-ready=true]::before { background:var(--l4); }
+button.wc-model::after { content:""; display:inline-block; margin:0 2px 3px 10px; width:5px; height:5px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); transition:transform .2s; }
+button.wc-model[aria-expanded=true]::after { transform:translateY(2px) rotate(225deg); }
 #wc-ai { position:fixed; margin:auto; width:min(416px,94vw); max-width:94vw; max-height:92dvh; color:var(--ink); background:var(--sheet); padding:0; font:14px/1.55 var(--f-body); border:1px solid var(--rule); border-radius:23px; box-shadow:0 24px 66px -12px #122b5940,0 3px 10px #142c5610; overflow:auto; overscroll-behavior:contain; }
 #wc-ai[data-anchored=true] { margin:0; inset:var(--wc-y) var(--wc-x) auto auto; max-height:calc(100dvh - var(--wc-y) - 16px); transform-origin:top right; width:384px; }
 #wc-ai::backdrop { background:#10213c36; backdrop-filter:blur(3px); }
@@ -137,9 +137,9 @@ button.vl-model[aria-expanded=true]::after { transform:translateY(2px) rotate(22
 #wc-ai #wc-exit:hover { color:var(--bad); }
 @media(max-width:640px) {
   #wc-ai .wc-two { display:block; }
-  .vl-nav > div { gap:10px; padding:0 10px; }
-  .vl-nav button.vl-model, .top button.vl-model { max-width:92px; padding:6px 8px; }
-  .vl-nav .vl-brand span { display:none; }
+  .wc-nav > div { gap:10px; padding:0 10px; }
+  .wc-nav button.wc-model, .top button.wc-model { max-width:92px; padding:6px 8px; }
+  .wc-nav .wc-brand span { display:none; }
 }
 
 /* 页内切换只移动新内容，跨页面时由浏览器保留旧画面。 */
@@ -166,7 +166,7 @@ button.vl-model[aria-expanded=true]::after { transform:translateY(2px) rotate(22
 /* 设备上的阅读偏好。设置与窗口拖动区分开，预览里的两侧随滑杆变化。 */
 #wc-settings, #wc-layout button { display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent; color:var(--ink-2); border-radius:10px; padding:8px; cursor:pointer; font:inherit; }
 #wc-settings { flex:none; width:34px; height:34px; }
-#wc-settings .vl-icon { width:19px; height:19px; }
+#wc-settings .wc-icon { width:19px; height:19px; }
 .wc-nav-tools { margin-left:auto; min-width:0; display:flex; align-items:center; gap:10px; }
 #wc-settings:is(:hover,[aria-expanded=true]), #wc-layout button:hover { color:var(--accent); background:var(--accent-soft); }
 #wc-layout { color:var(--ink); background:var(--sheet); border:1px solid var(--rule); border-radius:22px; padding:0; width:min(354px,92vw); max-height:90dvh; box-shadow:var(--shadow-lg); font:14px/1.5 var(--f-body); }
@@ -190,9 +190,9 @@ button.vl-model[aria-expanded=true]::after { transform:translateY(2px) rotate(22
 }
 @media (max-width:760px) { .wc-nav-tools { gap:4px; } }
 @media (max-width:480px) {
-  .vl-nav > div { gap:8px; padding:0 10px; }
-  .vl-nav .vl-brand span { display:none; }
-  .vl-nav .vl-model { max-width:90px; min-width:0; }
+  .wc-nav > div { gap:8px; padding:0 10px; }
+  .wc-nav .wc-brand span { display:none; }
+  .wc-nav .wc-model { max-width:90px; min-width:0; }
 }
 @media (prefers-reduced-motion:no-preference) {
   #wc-layout[open] { animation:settings-in .18s ease-out; }

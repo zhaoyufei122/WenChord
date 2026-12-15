@@ -3,7 +3,7 @@ const {ipcRenderer,webFrame}=require('electron');
 if (window === window.top) {
   window.addEventListener('DOMContentLoaded',()=>{
     if(location.hostname!=='127.0.0.1' || location.protocol!=='http:')return;
-    const header=document.querySelector('.vl-nav, .app > .top');
+    const header=document.querySelector('.wc-nav, .app > .top');
     if(!header)return;
     const root=document.documentElement;
     root.setAttribute('data-wc-window','normal');
@@ -18,21 +18,21 @@ if (window === window.top) {
       }
       html[data-wc-window=large] { --wc-radius:0px; }
       html[data-wc-window] body:has(>.app) { overflow:hidden; }
-      html[data-wc-window] :is(.vl-nav, .app > .top) {
+      html[data-wc-window] :is(.wc-nav, .app > .top) {
         --wc-tool:116px; position:relative; min-height:54px;
         app-region:drag; -webkit-app-region:drag; user-select:none;
         background:transparent; border:0; box-shadow:none;
       }
-      html[data-wc-window] .vl-nav {
+      html[data-wc-window] .wc-nav {
         position:sticky; top:0; z-index:12; padding:0 var(--wc-tool);
         background:var(--wc-sky);
       }
-      html[data-wc-window] .vl-nav > div { padding-inline:0; }
+      html[data-wc-window] .wc-nav > div { padding-inline:0; }
       html[data-wc-window] .app > .top { padding-right:calc(var(--wc-tool) + 12px); }
-      html[data-wc-window] :is(.vl-nav,.app > .top) :is(a,button,input,select,textarea,.crumbs,.wc-controls) {
+      html[data-wc-window] :is(.wc-nav,.app > .top) :is(a,button,input,select,textarea,.crumbs,.wc-controls) {
         -webkit-app-region:no-drag; app-region:no-drag;
       }
-      html[data-wc-window] .vl-nav [aria-current]::after { bottom:9px; height:2px; }
+      html[data-wc-window] .wc-nav [aria-current]::after { bottom:9px; height:2px; }
       html[data-wc-window] .wc-controls {
         position:absolute; top:50%; right:10px; transform:translateY(-50%);
         display:flex; gap:2px; align-items:center; color:var(--ink-2);
@@ -46,8 +46,8 @@ if (window === window.top) {
       .wc-controls button:active {transform:scale(.91)}
       .wc-controls button:last-child:hover {background:#d94660;color:white}
       .wc-controls svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-      @media(max-width:1280px){html[data-wc-window] .vl-nav {padding-left:26px;padding-right:calc(var(--wc-tool) + 18px)}}
-      @media(max-width:850px){html[data-wc-window] .vl-nav > div {gap:20px}html[data-wc-window] .vl-nav .vl-brand b{display:none}}
+      @media(max-width:1280px){html[data-wc-window] .wc-nav {padding-left:26px;padding-right:calc(var(--wc-tool) + 18px)}}
+      @media(max-width:850px){html[data-wc-window] .wc-nav > div {gap:20px}html[data-wc-window] .wc-nav .wc-brand b{display:none}}
       @media(prefers-color-scheme:dark){
         .wc-controls button:hover {background:#ffffff22}
       }
@@ -72,17 +72,6 @@ if (window === window.top) {
       });
     }
     header.append(group);
-    document.addEventListener('click',async e=>{
-      if (!e.isTrusted || !e.target.closest('#modal-body button[data-src-add]'))return;
-      e.preventDefault();
-      e.stopPropagation();
-      try {
-        const dir=await ipcRenderer.invoke('wc:directory');
-        if(dir)window.dispatchEvent(new CustomEvent('wc:directory',{detail:dir}));
-      } catch {
-        window.dispatchEvent(new CustomEvent('wc:directory',{detail:''}));
-      }
-    },true);
     ipcRenderer.send('wc:mounted');
   },{once:true});
 }

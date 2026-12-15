@@ -1,20 +1,18 @@
 {
   "name": "wenchord",
-  "version": "0.4.7",
-  "description": "问弦 WenChord，一款基于费曼学习法与大语言模型（LLM）的交互式学习软件。",
-  "type": "module",
+  "version": "0.5.0-alpha.1",
   "private": true,
+  "description": "问弦 · 拆开问题，画出思路，再讲给别人听。",
   "license": "MIT",
-  "main": "src/wenchord.mjs",
-  "bin": { "wenchord": "src/wenchord.mjs" },
+  "type": "module",
+  "main": "./src/wenchord.mjs",
+  "bin": {"wenchord": "./src/wenchord.mjs"},
+  "engines": {"node": ">=20"},
   "scripts": {
     "start": "node .",
-    "stop": "node . stop",
-    "setup": "node scripts/shortcuts.mjs",
+    "preview": "node . demo",
+    "test": "node --test test/*.test.mjs",
     "check": "node scripts/check-project.mjs",
-    "test": "node --test test/entry.test.mjs test/learning.test.mjs test/pages.test.mjs test/connections.test.mjs test/window.test.mjs",
-    "preview": "node src/learning/examples.mjs",
-    "site": "node scripts/build-site.mjs"
-  },
-  "engines": { "node": ">=18" }
+    "stop": "node . stop"
+  }
 }

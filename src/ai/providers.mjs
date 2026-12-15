@@ -40,7 +40,7 @@ export function createConnections({settings, saved, persist, env=process.env, cl
     add('script-'+id, { kind:'script', cli:{program,args}, ui:{label:String(name).slice(0,48), files:false} }, fs.existsSync(program));
   }
   const base = backendConfig(settings,env);
-  const fixed = env.WENCHORD_PROVIDER || env.VIBE_LEARNING_PROVIDER;
+  const fixed = env.WENCHORD_PROVIDER;
   if (base.kind==='compatible') add('configured',base);
   function api(id, form) {
     const model = String(form.model||'').trim();
@@ -102,7 +102,7 @@ export function createConnections({settings, saved, persist, env=process.env, cl
 // 账号由原客户端管理。每次在独立临时目录启动，通过标准输入传一份完整材料。
 export function startTextClient(cfg, {prompt,system,onDelta=()=>{}}, errorCode) {
   const env={...process.env};
-  for (const k of ['WENCHORD_API_KEY','VIBE_LEARNING_API_KEY','CODEX_THREAD_ID','CODEX_SHELL','CODEX_INTERNAL_ORIGINATOR_OVERRIDE']) delete env[k];
+  for (const k of ['WENCHORD_API_KEY','CODEX_THREAD_ID','CODEX_SHELL','CODEX_INTERNAL_ORIGINATOR_OVERRIDE']) delete env[k];
   const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'wenchord-'));
   const args=[...cfg.cli.args];
   if (cfg.kind==='codex') args.push('exec','--skip-git-repo-check','--ephemeral','--sandbox','read-only','--color','never','-');

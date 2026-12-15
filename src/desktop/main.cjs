@@ -108,16 +108,6 @@ function windowFor(url) {
   });
   win.loadURL(url).catch(error=>{if(error.code!=='ERR_ABORTED')recover();});
 }
-ipcMain.handle('wc:directory', async event=>{
-  const wc=event.sender;
-  if(!event.senderFrame || event.senderFrame!==wc.mainFrame || !local(event.senderFrame.url)) return '';
-  const win=BrowserWindow.fromWebContents(wc);
-  if(!win || win.isDestroyed()) return '';
-  const result=await require('electron').dialog.showOpenDialog(win,{
-    title:'添加资料',properties:['openDirectory'],buttonLabel:'添加文件夹'
-  });
-  return result.canceled?'':result.filePaths[0] || '';
-});
 ipcMain.on('wc:control',(event,action)=>{
   const wc=event.sender;
   if(!event.senderFrame || event.senderFrame!==wc.mainFrame || !local(event.senderFrame.url))return;

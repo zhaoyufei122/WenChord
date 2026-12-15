@@ -1,13 +1,13 @@
 // 可选的 Chat Completions 后端。只收消息与图片，不注册或执行工具。
 export function backendConfig(settings = {}, env = process.env) {
-  const kind = env.WENCHORD_PROVIDER || env.VIBE_LEARNING_PROVIDER || settings.provider || 'claude';
+  const kind = env.WENCHORD_PROVIDER || settings.provider || 'claude';
   if (kind === 'claude') return { kind, ui: { label:'Claude Code', files:true } };
   if (kind === 'codex') return { kind, ui: {label:'Codex', files:false} };
   if (kind !== 'compatible') throw new Error('未知的模型服务。provider 请选择 claude、codex 或 compatible。');
-  const model = String(env.WENCHORD_MODEL || env.VIBE_LEARNING_MODEL || settings.model || '').trim();
+  const model = String(env.WENCHORD_MODEL || settings.model || '').trim();
   if (!model) throw new Error('请为 compatible 模式设置 model。');
   let url;
-  try { url = new URL(env.WENCHORD_BASE_URL || env.VIBE_LEARNING_BASE_URL || settings.baseUrl || 'http://127.0.0.1:11434/v1'); }
+  try { url = new URL(env.WENCHORD_BASE_URL || settings.baseUrl || 'http://127.0.0.1:11434/v1'); }
   catch { throw new Error('模型服务的 baseUrl 格式不正确。'); }
   const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
   if (url.username || url.password || url.search || url.hash ||
@@ -16,7 +16,7 @@ export function backendConfig(settings = {}, env = process.env) {
   }
   url.pathname = url.pathname.replace(/\/+$/, '') + '/chat/completions';
   return {
-    kind, model, endpoint: url.href, key: env.WENCHORD_API_KEY || env.VIBE_LEARNING_API_KEY || '',
+    kind, model, endpoint: url.href, key: env.WENCHORD_API_KEY || '',
     ui: { label: (local ? '本机接口' : '远程接口') + ' · ' + model, files:false },
   };
 }

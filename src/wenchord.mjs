@@ -1,90 +1,56 @@
 #!/usr/bin/env node
-// node . [项目] 打开学习空间。run 在前台运行，stop 关闭服务。
-import fs from 'node:fs';
-import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { APP, dataDir, endpoint } from './runtime/environment.mjs';
-import { APP_ROOT, readJson } from './runtime/resources.mjs';
+import { join, resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { options } from './runtime/environment.mjs';
 import { openWindow } from './runtime/window.mjs';
-import { SLUG } from './learning/library.mjs';
-
-const { BASE, PORT } = endpoint();
-const ROOT = dataDir();
-const LOG_FILE = path.join(ROOT, 'server.log');
-const SELF = fileURLToPath(import.meta.url);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// ---------- 命令 ----------
-async function status() {
-  try {
-    const r = await fetch(BASE + '/__vl', { redirect:'error', signal: AbortSignal.timeout(800) });
-    const j = await r.json();
-    return j && j.app === APP ? j : 'other';
-  } catch (e) {
-    return e?.name === 'SyntaxError' ? 'other' : null;
-  }
-}
-
-async function open(slug, code) {
-  if (slug && (!SLUG.test(slug) || !fs.existsSync(path.join(ROOT, slug, 'topic.json')))) {
-    console.error(`没有这个学习项目：${path.join(ROOT, slug)}`);
-    process.exit(1);
-  }
-  let st = await status();
-  if (st === 'other') {
-    console.error(`端口 ${PORT} 被别的程序占用了。可以用环境变量 WENCHORD_PORT 换一个端口。`);
-    process.exit(1);
-  }
-  if (st && (st.app !== APP || st.code !== code)) {
-    await stop(true);
-    st = null;
-  }
-  if (!st) {
-    fs.mkdirSync(ROOT, { recursive: true });
-    const log = fs.openSync(LOG_FILE, 'a');
-    spawn(process.execPath, [SELF, 'run'], { detached: true, windowsHide:true, stdio: ['ignore', log, log] }).unref();
-    for (let i = 0; i < 50 && !st; i++) {
-      await sleep(100);
-      st = await status();
-    }
-    if (!st || st === 'other') {
-      console.error(`服务没能启动，看日志：${LOG_FILE}`);
-      process.exit(1);
-    }
-  }
-  const url = BASE + '/' + (slug ? slug + '/' : '');
-  await openWindow(url);
-  console.log(`问弦 WenChord：${url}`);
-}
-
-async function stop(quiet) {
-  const st = await status();
-  if (!st || st === 'other') {
-    if (!quiet) console.log('服务没在运行。');
+import { appDir } from './runtime/resources.mjs';
+import { listen } from './runtime/service.mjs';
+import { buildPreview } from './ui/frame.mjs';
+import { importArchives, Library } from './core/notebooks.mjs';
+async function main() {
+  const [command = 'open', path] = process.argv.slice(2);
+  const config = options();
+  if (command === 'demo') {
+    const dest = path ? resolve(path) : join(appDir, 'local', 'demo');
+    const index = join(dest, 'index.html');
+    writeFileSync(index, buildPreview(dest));
+    console.log(index);
     return;
   }
-  if (st.version) {
-    const r = await fetch(BASE+'/api/exit', {method:'POST',headers:{Origin:BASE,'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(3000)});
-    if (!r.ok) {
-      console.error('仍有问题在回答。请先等回答完成或在页面上停止它，再退出问弦。');
-      process.exit(1);
-    }
-  } else {
-    // 兼容没有退出接口的旧版服务。
-    try { process.kill(st.pid); } catch { /* 已经退出 */ }
+  if (command === 'import') {
+    if (!path) throw new Error('用法  node . import <旧数据目录>');
+    const report = importArchives(path, new Library(config.directory));
+    console.log('导入项目', report.added, '问答', report.cards, '跳过', report.skipped, '失败', report.failed);
+    if (report.failed) process.exitCode = 1;
+    return;
   }
-  for (let i = 0; i < 30 && (await status()); i++) await sleep(100);
-  if (!quiet) console.log('服务已关闭。');
+  const {
+    origin
+  } = config;
+  if (!['stop', 'serve', 'open'].includes(command)) throw new Error('可用命令  open / serve / demo / import / stop');
+  const health = await fetch(origin + '/health', {
+    signal: AbortSignal.timeout(1200),
+    redirect: 'error'
+  }).then(r => r.json()).catch(() => null);
+  if (health && (health.name !== 'wenchord' || health.protocol !== 2)) throw new Error('端口被占用，请设置 WENCHORD_PORT');
+  if (command === 'stop') {
+    if (!health) return;
+    const result = await fetch(origin + '/api/exit', {
+      method: 'POST',
+      body: '{}',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: origin
+      }
+    });
+    if (!result.ok) throw new Error((await result.json()).message);
+    return;
+  }
+  if (!health) await listen(config);
+  console.log('问弦 WenChord', origin);
+  if (command === 'open' && process.env.WENCHORD_NO_OPEN !== '1') await openWindow(origin);
 }
-
-// 配置错误时也要能退出，停止命令不初始化模型连接。
-const command = process.argv[2] ?? '';
-if (command === '--version') {
-  console.log(readJson(path.join(APP_ROOT, 'package.json')).version);
-} else if (command === 'stop') {
-  await stop();
-} else {
-  const { serve, CODE } = await import('./runtime/server.mjs');
-  if (command === 'run') serve();
-  else await open(command, CODE);
-}
+main().catch(error => {
+  console.error(error.code === 'EADDRINUSE' ? '此端口正在使用，请设置 WENCHORD_PORT' : error.message);
+  process.exitCode = 1;
+});

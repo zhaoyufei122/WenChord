@@ -25,13 +25,14 @@ TAR = 'node-v'+NODE+'-linux-x64'
 RUNTIME = Path.home()/'.nvm/.cache/bin'/TAR/(TAR+'.tar.xz')
 # 只打包明确列出的运行文件，源码、个人目录和测试彼此独立。
 FILES = """LICENSE package.json src/wenchord.mjs src/assets/mark.svg
-  src/runtime/environment.mjs src/runtime/resources.mjs src/runtime/server.mjs src/runtime/window.mjs
-  src/learning/examples.mjs src/learning/knowledge-tree.mjs src/learning/library.mjs src/learning/mastery.mjs
+  src/runtime/environment.mjs src/runtime/resources.mjs src/runtime/service.mjs src/runtime/window.mjs
+  src/core/notebooks.mjs src/core/seed.mjs
   src/ai/providers.mjs src/ai/chat-completions.mjs src/ai/claude-proxy.mjs
-  src/ai/prompts/lesson.md src/ai/prompts/plan.md src/ai/prompts/review.md
-  src/ai/prompts/organize.md src/ai/prompts/materials.md
-  src/ui/pages.mjs src/ui/shell.mjs src/ui/illustrations.mjs src/ui/theme.css
-  src/ui/lesson.html src/ui/library.html src/ui/profile.html src/ui/model-picker.html src/ui/settings.html
+  src/ai/terminal.mjs src/ai/coach.mjs src/ai/organize.mjs src/ai/prompts/coach.md
+  src/ui/frame.mjs src/ui/shell.mjs src/ui/illustrations.mjs src/ui/theme.css
+  src/ui/academy.css src/ui/model-picker.html src/ui/settings.html
+  src/ui/components/academy.js src/ui/components/reader.js
+  src/ui/components/materials.js src/ui/components/graph.js
   vendor/README.md vendor/marked.min.js vendor/marked.LICENSE.md vendor/purify.min.js
   vendor/dompurify.LICENSE vendor/katex/LICENSE vendor/katex/katex.min.js vendor/katex/katex.min.css""".split()
 DLLS = {

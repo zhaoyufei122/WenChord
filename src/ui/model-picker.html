@@ -1,9 +1,9 @@
 <dialog id="wc-ai" aria-labelledby="wc-title">
   <div class="wc-surface">
     <div class="wc-head">
-      <button type="button" id="wc-back" aria-label="返回 AI 列表" hidden><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+      <button type="button" id="wc-back" aria-label="返回 AI 列表" hidden><svg class="wc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
       <h2 id="wc-title">切换 AI</h2>
-      <button type="button" id="wc-close" aria-label="关闭"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button type="button" id="wc-close" aria-label="关闭"><svg class="wc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <p class="wc-copy" id="wc-copy">从下一问开始使用，正在回答的问题不受影响。</p>
     <div id="wc-options" role="group" aria-label="可选择的 AI"></div>
@@ -17,7 +17,7 @@
     </div>
     <label id="wc-secret" hidden>API Key<input type="password" id="wc-key" autocomplete="off" maxlength="4096" spellcheck="false" placeholder="免密的本地模型可留空"></label>
     <p id="wc-hint"></p>
-    <small>提问会发送相关问答与学习档案。测试只发送一条短消息，可能消耗额度。</small>
+    <small>提问会发送相关问答和本轮选中的材料。测试只发送一条短消息，可能消耗额度。</small>
     <div class="wc-actions">
       <button type="button" id="wc-remove" hidden>移除连接</button>
       <button type="button" id="wc-test" title="只发送一条短测试，可能产生费用">测试连接</button>
@@ -31,7 +31,7 @@
 <script>
 (() => {
   const $=id=>document.getElementById('wc-'+id);
-  const button=document.querySelector('button.vl-model'), dialog=$('ai');
+  const button=document.querySelector('button.wc-model'), dialog=$('ai');
   const newApi={id:'add',label:'添加 API',kind:'compatible',ready:true};
   let selected, busy=false, welcome=false, generation=0;
   const icons={
@@ -45,7 +45,7 @@
   function icon(kind) {
     const mark=document.createElement('i');
     mark.className='wc-symbol wc-'+kind;
-    mark.innerHTML='<svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[kind]+'"/></svg>';
+    mark.innerHTML='<svg class="wc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[kind]+'"/></svg>';
     return mark;
   }
   function position() {

@@ -41,7 +41,7 @@ export function openLinuxWindow(url, { platform=process.platform, env=process.en
     const helper=systemSandbox();
     if (helper) childEnv.CHROME_DEVEL_SANDBOX=helper;
   }
-  for (const key of ['ELECTRON_RUN_AS_NODE','NODE_OPTIONS','WENCHORD_API_KEY','VIBE_LEARNING_API_KEY']) delete childEnv[key];
+  for (const key of ['ELECTRON_RUN_AS_NODE','NODE_OPTIONS','WENCHORD_API_KEY']) delete childEnv[key];
   return new Promise(resolve=>{
     let child;
     try {
