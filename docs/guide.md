@@ -2,7 +2,11 @@
 
 ## 启动
 
-在源码目录执行 `node .`。启动器优先打开桌面窗口，也能在浏览器打开。默认地址为 [127.0.0.1 端口 4196](http://127.0.0.1:4196/)。只运行服务用 `node . serve`。停止服务用 `node . stop`，有任务在进行时会提示先完成或取消。
+从[发布页](https://github.com/zhaoyufei122/WenChord/releases/tag/v0.5.0-alpha.1)下载对应安装包。Windows 双击 EXE，Linux 双击 DEB 安装后从应用菜单打开「问弦」。启动器优先打开桌面窗口，也能在浏览器打开。默认地址为 [127.0.0.1 端口 4196](http://127.0.0.1:4196/)。
+
+关闭窗口后服务仍可在后台运行。要完全退出，请在顶部 AI 菜单点「退出问弦」，再点「确认退出」。有任务在进行时请先完成或取消。
+
+使用源码时，在含 `package.json` 的目录执行 `node .`。只运行服务用 `node . serve`。停止服务用 `node . stop`。
 
 执行 `node . demo` 会生成四个练习项目。打开 `local/demo/index.html` 试用，离线页面只在当前会话中保留练习状态。
 
@@ -30,6 +34,10 @@ Windows 预览包首次打开需要下载匹配的 Node.js 运行环境，程序
 退出程序后复制整个数据目录即可备份。资料、问答和图片可包含个人信息，不要提交到公开仓库。归档只改变显示位置，可以在档案中恢复。
 
 ### 导入旧项目
+
+先退出两版问弦，备份原目录。首次打开新版时项目列表可能为空。导入需要指定原目录，程序不会自动扫描个人文件夹。
+
+已安装 Linux 包的用户可以直接执行 `wenchord import "/path/to/records"`。请将示例路径替换成旧项目目录。如果使用 Windows 或想在导入前检查数据，请下载并解压[同版本源码](https://github.com/zhaoyufei122/WenChord/archive/refs/tags/v0.5.0-alpha.1.zip)，安装 Node.js 20 或更新版本，在源码目录中执行以下命令。
 
 ```sh
 node scripts/check-project.mjs "/path/to/records"
