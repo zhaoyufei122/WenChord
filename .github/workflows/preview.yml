@@ -1,0 +1,103 @@
+name: WenChord v0.5.0-alpha.1 preview
+on:
+  push:
+    branches: [main]
+    paths: ['docs/releases/v0.5.0-alpha.1.md']
+  workflow_dispatch:
+
+permissions: {}
+concurrency: wenchord-preview-0.5.0-alpha.1
+env:
+  TAG: v0.5.0-alpha.1
+  DIST: local/releases/v0.5.0-alpha.1/share
+
+jobs:
+  build:
+    if: github.repository == 'zhaoyufei122/WenChord' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: 准备编译工具和带校验的运行环境
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils gcc libllvm18 desktop-file-utils dpkg-dev
+          cd "$RUNNER_TEMP"
+          node_archive=node-v22.23.2-linux-x64.tar.xz
+          curl -fsSL --retry 3 -o "$node_archive" "https://nodejs.org/dist/v22.23.2/$node_archive"
+          echo "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307  $node_archive" | sha256sum -c -
+          tar -xJf "$node_archive" node-v22.23.2-linux-x64/bin/node
+          echo "$RUNNER_TEMP/node-v22.23.2-linux-x64/bin" >> "$GITHUB_PATH"
+      - name: 检查源码与离线示例
+        run: |
+          set -euo pipefail
+          test "v$(node -p 'require("./package.json").version')" = "$TAG"
+          node --test test/*.test.mjs
+          node scripts/check-project.mjs
+          node . demo
+          grep -q '梯度下降' local/demo/index.html
+      - name: 构建两个平台的安装包并启动 Linux 成品
+        run: |
+          set -euo pipefail
+          python3 -B packaging/release.py --runtime "$RUNNER_TEMP/node-v22.23.2-linux-x64.tar.xz"
+          (cd "$DIST" && sha256sum -c SHA256SUMS)
+          python3 -B packaging/smoke.py "$DIST"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wenchord-preview
+          path: ${{ env.DIST }}/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wenchord-preview
+          path: ${{ env.DIST }}
+      - name: 检查 Windows EXE 启动、重复打开与模拟问答
+        run: python -B -X utf8 packaging/smoke.py "$env:DIST"
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wenchord-preview
+          path: ${{ env.DIST }}
+      - name: 发布预览版并下载复核
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          (cd "$DIST" && sha256sum -c SHA256SUMS)
+          version=${TAG#v}
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+            --title "问弦 WenChord $TAG · 分步学习预览版" --notes-file "docs/releases/$TAG.md" \
+            "$DIST/WenChord-$version-Windows-x64.exe" "$DIST/WenChord-$version-Linux-amd64.deb" "$DIST/SHA256SUMS"
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
+          gh release download "$TAG" --dir "$RUNNER_TEMP/published"
+          cmp "$DIST/SHA256SUMS" "$RUNNER_TEMP/published/SHA256SUMS"
+          (cd "$RUNNER_TEMP/published" && sha256sum -c SHA256SUMS)
+          gh release view "$TAG" --json tagName,url,isPrerelease,assets --jq '{tagName,url,isPrerelease,files:[.assets[].name]}'

@@ -204,6 +204,6 @@ void entry(void) {
     U32 code=1;
     if (WaitForSingleObject(process.process,30000)==0) GetExitCodeProcess(process.process,&code);
     CloseHandle(process.process);
-    if (code) error(L"启动失败，请检查本机端口 4186 和用户目录中的 .wenchord\\server.log。");
+    if (code) error(L"启动失败，请检查本机端口（默认 4196）是否被占用，以及用户目录是否可写。");
     ExitProcess(0);
 }

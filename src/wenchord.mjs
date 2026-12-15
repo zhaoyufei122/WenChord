@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { join, resolve } from 'node:path';
+import { fork } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { options } from './runtime/environment.mjs';
 import { openWindow } from './runtime/window.mjs';
@@ -7,6 +8,37 @@ import { appDir } from './runtime/resources.mjs';
 import { listen } from './runtime/service.mjs';
 import { buildPreview } from './ui/frame.mjs';
 import { importArchives, Library } from './core/notebooks.mjs';
+
+// Windows 启动器等待前台命令返回。服务监听成功后交给独立进程继续运行。
+function startBackgroundService() {
+  return new Promise((resolve, reject) => {
+    const service = fork(new URL(import.meta.url), ['serve'], {
+      detached: true,
+      windowsHide: true,
+      stdio: ['ignore', 'ignore', 'ignore', 'ipc']
+    });
+    const timer = setTimeout(() => {
+      service.kill();
+      fail(new Error('本机服务启动超时'));
+    }, 15000);
+    function fail(error) {
+      clearTimeout(timer);
+      reject(error);
+    }
+    const stopped = () => fail(new Error('本机服务未能启动'));
+    service.once('error', fail);
+    service.once('exit', stopped);
+    service.once('message', message => {
+      if (message !== 'listening') return;
+      clearTimeout(timer);
+      service.off('exit', stopped);
+      service.disconnect();
+      service.unref();
+      resolve();
+    });
+  });
+}
+
 async function main() {
   const [command = 'open', path] = process.argv.slice(2);
   const config = options();
@@ -46,7 +78,11 @@ async function main() {
     if (!result.ok) throw new Error((await result.json()).message);
     return;
   }
-  if (!health) await listen(config);
+  if (!health) {
+    if (process.platform === 'win32' && command === 'open') await startBackgroundService();
+    else await listen(config);
+  }
+  if (command === 'serve') process.send?.('listening');
   console.log('问弦 WenChord', origin);
   if (command === 'open' && process.env.WENCHORD_NO_OPEN !== '1') await openWindow(origin);
 }
